@@ -4,7 +4,7 @@
 // Laissez vide = mode local (rien n'est envoyé à Supabase).
 // =========================================================
 window.YORKIDE_SUPABASE = {
-  url: "argwlnteuhiizqfzyyih.supabase.co",      // ex: "https://abcdxyz.supabase.co"
+  url: "https://argwlnteuhiizqfzyyih.supabase.co",      // ex: "https://abcdxyz.supabase.co"
   anonKey: "sb_publishable_zIkFCZvSjBuzeSf7fzo8sA_aZGvqlxi"   // clé "anon public"
 };
 // Alias pour suivi.js (ancien nom de variables)
