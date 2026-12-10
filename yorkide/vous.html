@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yorkide — Vous</title>
+  <meta name="description" content="Votre espace Yorkide : commandes, points, coupons et cadeaux." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0e5a73" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="vous.css">
+  <link rel="stylesheet" href="fa-offline.css">
+  <link rel="stylesheet" href="tracker-popup.css">
+</head>
+<body>
+
+  <!-- EN-TÊTE BLEU NAVY -->
+  <header class="vous-header">
+    <div class="profile-top-row">
+      <div class="avatar-circle">
+        <i class="fa-regular fa-user"></i>
+      </div>
+
+      <!-- Lien unique d'inscription si non connecté -->
+      <div class="auth-zone" id="guestAuthZone">
+        <a href="inscription.html" class="signup-single-link">S'inscrire</a>
+        <span class="auth-sub">Créez votre compte Yorkide</span>
+      </div>
+
+      <!-- Si connecté -->
+      <div class="auth-zone" id="memberAuthZone" style="display:none;">
+        <h1 id="memberNameText">Compte Yorkide</h1>
+        <span class="auth-sub" id="memberRoleText">Membre · Haïti</span>
+      </div>
+
+      <a href="parametres.html" class="gear-icon-btn" title="Paramètres">
+        <i class="fa-solid fa-gear"></i>
+      </a>
+    </div>
+
+    <!-- POINTS & ÉQUIVALENCE EN GOURDES (MISE À JOUR AUTO DEPUIS LA ROUE) -->
+    <div class="points-only-box" id="loyaltyPointsBox">
+      <span class="points-title">Points de fidélité</span>
+      <div class="points-value-line">
+        <strong id="pointsCountText">50 pts</strong>
+        <span class="points-eq" id="pointsGourdesText">≈ 25 HTG</span>
+        <small style="display:block;opacity:.75">1 pt = 0,50 HTG · 5 % de chaque achat vous est rendu en points</small>
+      </div>
+    </div>
+  </header>
+
+  <main class="vous-main">
+
+    <!-- RACCOURCIS : ROUE DE TIRAGE, SUPPORT & SUIVI DE COMMANDE -->
+    <section class="panel-card">
+      <div class="three-tabs-grid">
+        <a href="tirage.html" class="shortcut-tab" id="wheelShortcutLink">
+          <i class="fa-solid fa-dharmachakra"></i>
+          <span>Roue de tirage</span>
+        </a>
+        <a href="https://wa.me/50939371903?text=Bonjour%20Yorkide%2C%20j%27ai%20besoin%20de%20support." target="_blank" rel="noopener" class="shortcut-tab">
+          <i class="fa-brands fa-whatsapp"></i>
+          <span>Support</span>
+        </a>
+        <a href="suivi-commande.html" class="shortcut-tab" id="suiviPageLink">
+          <i class="fa-solid fa-truck-fast"></i>
+          <span>Suivi de commande</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ONGLETS : COMMANDES RÉCENTES (MAX 2), COUPONS DISPONIBLES & CADEAUX -->
+    <section class="panel-card compact-suivi-card" id="vousActivitySection">
+      <div class="vous-switch-tabs" role="tablist" aria-label="Activité du compte">
+        <button type="button" class="vous-tab-btn active" id="tabRecentOrdersBtn" role="tab" aria-selected="true" data-tab="orders">
+          <i class="fa-solid fa-box-open"></i>
+          <span>Commandes récentes</span>
+        </button>
+        <button type="button" class="vous-tab-btn" id="tabCouponsBtn" role="tab" aria-selected="false" data-tab="coupons">
+          <i class="fa-solid fa-ticket"></i>
+          <span>Coupons</span>
+          <span class="tab-count-pill" id="couponsBadgeCount">0</span>
+        </button>
+        <button type="button" class="vous-tab-btn" id="tabGiftsBtn" role="tab" aria-selected="false" data-tab="gifts">
+          <i class="fa-solid fa-gift"></i>
+          <span>Cadeaux</span>
+          <span class="tab-count-pill gift-pill" id="giftsBadgeCount">0</span>
+        </button>
+      </div>
+
+      <!-- ONGLET 1 : MAX 2 COMMANDES À JOUR -->
+      <div class="tab-panel active" id="panelOrders" role="tabpanel">
+        <div class="compact-suivi-header">
+          <span class="compact-suivi-sub">2 dernières commandes à jour</span>
+          <a href="suivi-commande.html" class="tout-voir-btn">Tout voir &gt;</a>
+        </div>
+        <div class="compact-suivi-body" id="suiviOrdersList" data-max-orders="2"></div>
+      </div>
+
+      <!-- ONGLET 2 : COUPONS DISPONIBLES POUR LE COMPTE -->
+      <div class="tab-panel" id="panelCoupons" role="tabpanel" hidden>
+        <div class="compact-suivi-header">
+          <span class="compact-suivi-sub">Coupons disponibles sur votre compte</span>
+          <span class="coupon-hint" id="selectedCouponHint">Choisissez un coupon</span>
+        </div>
+        <div class="coupons-list" id="availableCouponsList"></div>
+      </div>
+
+      <!-- ONGLET 3 : CADEAUX GAGNÉS SUR LA ROUE -->
+      <div class="tab-panel" id="panelGifts" role="tabpanel" hidden>
+        <div class="compact-suivi-header">
+          <span class="compact-suivi-sub">Cadeaux gagnés au tirage</span>
+          <span class="coupon-hint">Prêts à réclamer</span>
+        </div>
+        <div class="gifts-list" id="wonGiftsList"></div>
+      </div>
+    </section>
+
+    <!-- FIL DE PRODUITS -->
+    <section class="feed-section">
+      <div class="feed-header-bar">
+        <h2 class="section-title">Suggestions pour vous</h2>
+        <a href="index.html" class="feed-more-link">Tout voir &gt;</a>
+      </div>
+      <div class="feed-products-grid" id="vousProductFeed"></div>
+    </section>
+
+    <p class="legal-links"><a href="conditions.html">Conditions &amp; règlement</a></p>
+
+  </main>
+
+  <!-- NAVIGATION BASSE -->
+  <footer class="bottom-nav">
+    <a href="index.html" class="nav-item">
+      <i class="fa-solid fa-house"></i>
+      <span>Accueil</span>
+    </a>
+    <a href="categories.html" class="nav-item">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <span>Catégories</span>
+    </a>
+    <a href="vous.html" class="nav-item active">
+      <i class="fa-regular fa-user"></i>
+      <span>Vous</span>
+    </a>
+    <a href="panier.html" class="nav-item">
+      <span class="icon-wrap">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span class="cart-badge" id="navCartCount">0</span>
+      </span>
+      <span>Panier</span>
+    </a>
+    <a href="index.html?warehouse=local" class="warehouse-pill">
+      <span class="wp-title">Entrepôt local</span>
+      <span class="wp-sub"><i class="fa-solid fa-check"></i> Tarifs clairs</span>
+    </a>
+  </footer>
+
+  <div class="toast" id="vousToast">Ajouté au panier</div>
+
+  <script src="yorkide-config.js"></script>
+  <script src="yorkide-guard.js"></script>
+  <script src="catalogue-data.js"></script>
+  <script src="yorkide-sync.js"></script>
+  <script src="yorkide-events.js"></script>
+  <script src="vous.js"></script>
+  <script src="tracker.js"></script>
+</body>
+</html>

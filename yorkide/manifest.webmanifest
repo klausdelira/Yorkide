@@ -1,0 +1,15 @@
+{
+  "name": "Yorkide",
+  "short_name": "Yorkide",
+  "description": "Boutique en ligne Yorkide — Haïti",
+  "lang": "fr",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0e5a73",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

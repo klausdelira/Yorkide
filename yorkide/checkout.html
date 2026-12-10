@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yorkide — Votre commande</title>
+  <meta name="description" content="Finalisez votre commande Yorkide." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0e5a73" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="checkout.css" />
+  <link rel="stylesheet" href="fa-offline.css">
+  <link rel="stylesheet" href="tracker-popup.css">
+</head>
+<body>
+
+  <!-- EN-TÊTE FIXE -->
+  <header class="yc-topbar">
+    <a href="panier.html" class="yc-back" id="ycBackLink" title="Retour">
+      <i class="fa-solid fa-chevron-left"></i>
+    </a>
+    <h1>Votre commande (<span id="ycHeaderCount">1</span>)</h1>
+    <span class="yc-header-spacer"></span>
+  </header>
+
+  <!-- BANDEAU INFO LIVRAISON -->
+  <div class="yc-info-banner">
+    <i class="fa-solid fa-truck-fast"></i>
+    <span>Livraison locale rapide en Haïti · Suivi direct dans votre espace Vous</span>
+  </div>
+
+  <main class="yc-container">
+
+    <!-- 1. ADRESSE DE LIVRAISON (AUTO-REMPLIE DEPUIS INSCRIPTION & PARAMÈTRES) -->
+    <section class="yc-card yc-address-card" onclick="openAddressModal()">
+      <div class="yc-addr-icon">
+        <i class="fa-solid fa-location-dot"></i>
+      </div>
+      <div class="yc-addr-content">
+        <div class="yc-addr-top">
+          <strong id="ycAddrName">Client Yorkide</strong>
+          <span id="ycAddrPhone">+509 —</span>
+        </div>
+        <div class="yc-addr-line" id="ycAddrStreet">Pétion-Ville — Bois Moquette</div>
+        <div class="yc-addr-country" id="ycAddrCountry">Ouest, Haïti</div>
+        <button type="button" class="yc-edit-addr-btn" onclick="event.stopPropagation();openAddressModal()" style="margin-top:8px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer"><i class="fa-solid fa-gear"></i> Modifier l'adresse</button>
+      </div>
+      <i class="fa-solid fa-chevron-right yc-chevron"></i>
+    </section>
+
+    <!-- 2. ARTICLES EXPÉDIÉS PAR YORKIDE -->
+    <section class="yc-card yc-items-card">
+      <div class="yc-seller-head">
+        <span>Expédié par <strong>Yorkide</strong></span>
+        <span class="yc-warehouse-badge"><i class="fa-solid fa-warehouse"></i> Entrepôt local</span>
+      </div>
+
+      <div id="ycItemsList" class="yc-items-list"></div>
+
+      <div class="yc-shipping-line">
+        <div>
+          <span class="yc-ship-label">Livraison standard :</span>
+          <strong id="ycShipFeeInline">100 HTG</strong>
+          <span class="yc-ship-zone-inline" id="ycShipZoneInline">· Pétion-Ville — Bois Moquette</span>
+        </div>
+        <i class="fa-solid fa-chevron-right yc-chevron-sm"></i>
+      </div>
+    </section>
+
+    <!-- 3. APPLIQUER UN CODE DE RÉDUCTION & POINTS
+         (VISIBLE UNIQUEMENT SI LA COMMANDE VIENT D'UNE PAGE PRODUIT, MASQUÉ SI VIENT DU PANIER) -->
+    <section class="yc-card yc-promo-trigger-card" id="ycDirectPromoRow" style="display:none;" onclick="openPromoModal()">
+      <div class="yc-promo-left">
+        <i class="fa-solid fa-ticket"></i>
+        <div>
+          <strong id="ycPromoRowTitle">Appliquer un code de réduction &amp; points</strong>
+          <small id="ycPromoRowSub">Coupon ou points fidélité disponibles</small>
+        </div>
+      </div>
+      <i class="fa-solid fa-chevron-right yc-chevron"></i>
+    </section>
+
+    <!-- 4. RÉSUMÉ FINANCIER DE LA COMMANDE -->
+    <section class="yc-card yc-totals-card">
+      <div class="yc-sum-row">
+        <span>Total des articles :</span>
+        <span id="ycTotalArticles">0 HTG</span>
+      </div>
+      <div class="yc-sum-row yc-discount-row" id="ycCouponDiscountRow" style="display:none;">
+        <span>Réduction coupon (<span id="ycAppliedCouponLabel"></span>) :</span>
+        <strong id="ycCouponDiscountVal">-0 HTG</strong>
+      </div>
+      <div class="yc-sum-row yc-discount-row" id="ycPointsDiscountRow" style="display:none;">
+        <span>Réduction points (<span id="ycAppliedPointsLabel">0 pts</span>) :</span>
+        <strong id="ycPointsDiscountVal">-0 HTG</strong>
+      </div>
+      <div class="yc-sum-row yc-subtotal-row">
+        <span>Sous-total :</span>
+        <strong id="ycSubtotal">0 HTG</strong>
+      </div>
+
+      <div class="yc-divider"></div>
+
+      <div class="yc-sum-row">
+        <span>Livraison :</span>
+        <span id="ycDeliveryFee">100 HTG</span>
+      </div>
+
+      <div class="yc-divider"></div>
+
+      <div class="yc-grand-row">
+        <span>Total de la commande :</span>
+        <strong id="ycGrandTotalTop">0 HTG</strong>
+      </div>
+
+      <div class="yc-guarantee-pill">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>Commande enregistrée en attente dans <strong>Vous</strong> et confirmée sur WhatsApp.</span>
+      </div>
+    </section>
+
+    <!-- 4b. MODE DE PAIEMENT -->
+    <section class="yc-card" id="ycPaySection">
+      <div class="yc-trust-title"><i class="fa-solid fa-coins"></i><strong>Mode de paiement</strong></div>
+      <div class="yc-pay-grid">
+        <button type="button" class="yc-pay-opt" data-method="MonCash" onclick="selectPayMethod('MonCash')"><i class="fa-solid fa-coins"></i><span>MonCash</span></button>
+        <button type="button" class="yc-pay-opt" data-method="Natcash" onclick="selectPayMethod('Natcash')"><i class="fa-solid fa-phone"></i><span>Natcash</span></button>
+        <button type="button" class="yc-pay-opt" data-method="WhatsApp" onclick="selectPayMethod('WhatsApp')"><i class="fa-brands fa-whatsapp"></i><span>Commander par WhatsApp</span></button>
+        <!-- PAIEMENT PAR CARTE : BLOQUÉ pour l'instant. Pour le débloquer plus tard :
+             retirer l'attribut "disabled" et la classe "yc-pay-off", puis supprimer le message ycCardSoon. -->
+        <button type="button" class="yc-pay-opt yc-pay-off" id="ycCardBtn" disabled aria-disabled="true"><i class="fa-solid fa-credit-card"></i><span>Paiement par carte</span><em>Bientôt disponible</em></button>
+      </div>
+      <div class="yc-pay-soon" id="ycCardSoon"><i class="fa-solid fa-lock"></i> Le paiement par carte sera bientôt disponible.</div>
+      <div class="yc-pay-info" id="ycPayInfo"></div>
+      <div id="ycProofBox" style="display:none">
+        <label for="ycProofFile" class="yc-proof-btn"><i class="fa-solid fa-camera"></i> Importer la capture du paiement</label>
+        <input type="file" id="ycProofFile" accept="image/*" hidden />
+        <img id="ycProofPreview" alt="" style="display:none;max-width:100%;max-height:220px;border-radius:10px;margin-top:8px" />
+      </div>
+      <div class="yc-pay-error" id="ycPayError"></div>
+    </section>
+    <style>
+      .yc-pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+      .yc-pay-opt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border:2px solid #e5e7eb;border-radius:12px;background:#fff;color:var(--navy-mid);font-weight:700;font-size:13px;cursor:pointer;text-align:center}
+      .yc-pay-opt i{font-size:20px}
+      .yc-pay-opt.active{border-color:var(--accent-orange);background:#fff7ed;color:var(--accent-orange)}
+      .yc-pay-off{opacity:.55;cursor:not-allowed;background:#f3f4f6}
+      .yc-pay-soon{margin-top:8px;font-size:12.5px;color:#6b7280;font-weight:600}
+      .yc-pay-off em{font-size:11px;font-style:normal;color:#6b7280;font-weight:600}
+      .yc-pay-info{margin-top:10px;font-size:13px;color:var(--text-main);line-height:1.5}
+      .yc-proof-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:12px;border:2px dashed var(--accent-orange);border-radius:12px;color:var(--accent-orange);font-weight:700;font-size:14px;cursor:pointer;background:#fff7ed}
+      .yc-tx-input{width:100%;box-sizing:border-box;margin-top:8px;padding:11px;border:1.5px solid #d1d5db;border-radius:10px;font-size:14px}
+      .yc-pay-error{color:#b91c1c;font-size:12.5px;margin-top:6px;font-weight:600}
+    </style>
+
+    <!-- 5. GARANTIES & PROTECTION YORKIDE -->
+    <section class="yc-card yc-trust-card">
+      <div class="yc-trust-title">
+        <i class="fa-solid fa-shield-halved"></i>
+        <strong>Garantie de livraison Yorkide</strong>
+      </div>
+      <ul class="yc-trust-list">
+        <li><i class="fa-solid fa-check"></i> Suivi en temps réel dans votre espace Vous</li>
+        <li><i class="fa-solid fa-check"></i> Vérification directe de l'adresse par WhatsApp</li>
+        <li><i class="fa-solid fa-check"></i> Échange garanti si l'article arrive endommagé</li>
+      </ul>
+    </section>
+
+    <section class="yc-card yc-trust-card">
+      <div class="yc-trust-title">
+        <i class="fa-solid fa-lock"></i>
+        <strong>Protection des données</strong>
+      </div>
+      <p class="yc-trust-desc">
+        Vos informations personnelles et de livraison sont utilisées uniquement pour le traitement et l'acheminement de votre commande Yorkide. <a href="conditions.html" style="color:#0e5a73;font-weight:700">Voir les conditions &amp; le règlement</a>.
+      </p>
+    </section>
+
+  </main>
+
+  <!-- BARRE FIXE EN BAS : PRIX + BOUTON VALIDATION DE LA COMMANDE -->
+  <footer class="yc-bottom-bar">
+    <div class="yc-bottom-price">
+      <div class="yc-bottom-main-price">
+        <strong id="ycBottomGrandTotal">0 HTG</strong>
+      </div>
+      <span class="yc-bottom-sub" id="ycBottomSavedNote">Prêt pour validation</span>
+    </div>
+
+    <button type="button" class="yc-submit-btn" id="btnValidationCommande" onclick="validateOrderNow()">
+      <span id="ycBtnLabel">Validation de la commande</span> (<span id="ycBtnCount">1</span>)
+    </button>
+  </footer>
+
+  <!-- MODALE 1 : APPLIQUER UN CODE DE RÉDUCTION & POINTS (ACHAT DIRECT PRODUIT UNIQUEMENT) -->
+  <div class="yc-modal-backdrop" id="ycPromoModal" onclick="closePromoModal(event)">
+    <div class="yc-modal-sheet" onclick="event.stopPropagation()">
+      <div class="yc-modal-head">
+        <h3>Appliquer un code de réduction</h3>
+        <button type="button" class="yc-modal-close" onclick="closePromoModal()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="yc-coupon-input-row">
+        <input type="text" id="ycModalCouponInput" placeholder="Saisir le code" />
+        <button type="button" class="yc-apply-btn" onclick="applyModalCoupon()">Appliquer</button>
+      </div>
+      <p class="yc-modal-hint" id="ycModalCouponHint">
+        Limite de 1 coupon par achat. Le coupon ne s'applique pas aux frais de livraison.
+      </p>
+
+      <div class="yc-modal-points-box">
+        <div class="yc-modal-pts-top">
+          <span>Points disponibles (Vous) : <strong id="ycModalPtsPool">0 pts</strong></span>
+          <span class="yc-pts-badge" id="ycModalPtsPctTag">10%</span>
+        </div>
+        <p class="yc-modal-hint" id="ycModalPtsRule">
+          Sans coupon : 10% à 15% maximum · Avec coupon : 3% à 5% maximum.
+        </p>
+        <label class="yc-check-row">
+          <input type="checkbox" id="ycModalUsePtsCheck" onchange="onModalPointsToggle()" />
+          <span>Utiliser mes points sur cette commande</span>
+        </label>
+        <input type="range" id="ycModalPtsRange" min="10" max="15" value="10" oninput="onModalPointsSlider()" />
+      </div>
+
+      <button type="button" class="yc-modal-done-btn" onclick="closePromoModal()">
+        Confirmer
+      </button>
+    </div>
+  </div>
+
+  <!-- MODALE 2 : MODIFIER ADRESSE / ZONE DE LIVRAISON (SYNCHRONISÉE AVEC PARAMÈTRES) -->
+  <div class="yc-modal-backdrop" id="ycAddressModal" onclick="closeAddressModal(event)">
+    <div class="yc-modal-sheet" onclick="event.stopPropagation()">
+      <div class="yc-modal-head">
+        <h3>Adresse de livraison</h3>
+        <button type="button" class="yc-modal-close" onclick="closeAddressModal()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="yc-form-stack">
+        <label>
+          <span>Nom complet</span>
+          <input type="text" id="ycEditName" placeholder="Nom et prénom" />
+        </label>
+        <label>
+          <span>Téléphone / WhatsApp</span>
+          <input type="tel" id="ycEditPhone" placeholder="+509 ..." />
+        </label>
+        <label>
+          <span>Zone de livraison</span>
+          <select id="ycEditZone">
+            <option value="Pétion-Ville — Bois Moquette" data-fee="100">Pétion-Ville — Bois Moquette (100 HTG)</option>
+            <option value="Pétion-Ville — Centre" data-fee="150">Pétion-Ville — Centre (150 HTG)</option>
+            <option value="Delma (1 à 75)" data-fee="150">Delma (1 à 75) (150 HTG)</option>
+            <option value="Tabarre / Croix-des-Bouquets" data-fee="250">Tabarre / Croix-des-Bouquets (250 HTG)</option>
+            <option value="Retrait sur place — Yorkide" data-fee="0">Retrait sur place — Yorkide (0 HTG)</option>
+          </select>
+        </label>
+        <label>
+          <span>Adresse précise</span>
+          <input type="text" id="ycEditStreet" placeholder="Rue, numéro, repère" />
+        </label>
+        <label>
+          <span>Pays</span>
+          <input type="text" id="ycEditCountry" value="Haïti" />
+        </label>
+      </div>
+
+      <button type="button" class="yc-modal-done-btn" onclick="saveAddressFromModal()">
+        Enregistrer l'adresse
+      </button>
+    </div>
+  </div>
+
+  <div class="yc-toast" id="ycToast"></div>
+
+  <script src="yorkide-config.js"></script>
+  <script src="yorkide-guard.js"></script>
+  <script src="catalogue-data.js"></script>
+  <script src="yorkide-sync.js"></script>
+  <script src="yorkide-events.js"></script>
+  <script src="checkout.js"></script>
+  <script src="tracker.js"></script>
+</body>
+</html>

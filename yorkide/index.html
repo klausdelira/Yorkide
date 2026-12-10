@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yorkide — Boutique en ligne en Haïti | Sandales, parfums, mode</title>
+  <meta name="description" content="Yorkide, boutique en ligne en Haïti : chaussures, parfums, mode et accessoires. Paiement MonCash, Natcash ou commande par WhatsApp, livraison locale rapide et tirage chaque samedi." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0e5a73" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Yorkide" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:title" content="Yorkide — Boutique en ligne en Haïti | Sandales, parfums, mode" />
+  <meta property="og:description" content="Yorkide, boutique en ligne en Haïti : chaussures, parfums, mode et accessoires. Paiement MonCash, Natcash ou commande par WhatsApp, livraison locale rapide et tirage chaque samedi." />
+  <meta property="og:image" content="og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Yorkide","alternateName":["Yorkide Haïti","YORKIDE"],"inLanguage":"fr"}</script>
+  <link rel="stylesheet" href="index.css">
+  <link rel="stylesheet" href="fa-offline.css">
+  <link rel="stylesheet" href="tracker-popup.css">
+</head>
+<body>
+
+  <!-- BARRE DE RECHERCHE -->
+  <header class="top-header">
+    <div class="search-pill">
+      <input type="text" id="searchInput" placeholder="Rechercher sur Yorkide...">
+      <button type="button" class="search-cam-btn" title="Recherche visuelle">
+        <i class="fa-solid fa-camera"></i>
+      </button>
+      <button type="button" class="search-go-btn" id="searchGoBtn" title="Rechercher">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ONGLETS CATÉGORIES PRINCIPALES -->
+  <nav class="main-cat-tabs" id="categoryTabs"></nav>
+
+  <!-- BANNIÈRE GARANTIES & MODE DÉTAIL / GROS -->
+  <div class="sub-info-bar">
+    <span class="trust-note"><i class="fa-solid fa-check"></i> Livraison fiable &amp; protection acheteur</span>
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" id="btnRetailMode" onclick="setDisplayMode('retail')">Détail</button>
+      <button type="button" class="mode-btn" id="btnWholesaleMode" onclick="setDisplayMode('wholesale')">Gros</button>
+    </div>
+  </div>
+
+  <!-- SOUS-CATÉGORIES RONDES (COMME LA VIDÉO) -->
+  <section class="circle-sub-strip" id="subCategoriesStrip"></section>
+
+  <!-- GRILLE PRODUITS 2 COLONNES -->
+  <main class="products-grid" id="productsGrid"></main>
+
+  <!-- NAVIGATION BASSE -->
+  <footer class="bottom-nav">
+    <a href="index.html" class="nav-item active">
+      <i class="fa-solid fa-house"></i>
+      <span>Accueil</span>
+    </a>
+    <a href="categories.html" class="nav-item">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <span>Catégories</span>
+    </a>
+    <a href="vous.html" class="nav-item">
+      <i class="fa-regular fa-user"></i>
+      <span>Vous</span>
+    </a>
+    <a href="panier.html" class="nav-item">
+      <span class="icon-wrap">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span class="cart-badge" id="navCartCount">0</span>
+      </span>
+      <span>Panier</span>
+    </a>
+    <a href="index.html?warehouse=local" class="warehouse-pill">
+      <span class="wp-title">Entrepôt local</span>
+      <span class="wp-sub"><i class="fa-solid fa-check"></i> Tarifs clairs</span>
+    </a>
+  </footer>
+
+  <div class="toast" id="toastBox">Ajouté au panier</div>
+
+  <script src="yorkide-config.js"></script>
+  <script src="yorkide-guard.js"></script>
+  <script src="catalogue-data.js"></script>
+  <script src="yorkide-sync.js"></script>
+  <script src="yorkide-events.js"></script>
+  <script src="index.js"></script>
+  <script src="tracker.js"></script>
+</body>
+</html>

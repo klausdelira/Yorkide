@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yorkide — Panier</title>
+  <meta name="description" content="Votre panier Yorkide." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0e5a73" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="panier.css">
+  <link rel="stylesheet" href="fa-offline.css">
+  <link rel="stylesheet" href="tracker-popup.css">
+</head>
+<body>
+
+  <header class="cart-topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="back-btn" title="Retour">
+        <i class="fa-solid fa-chevron-left"></i>
+      </a>
+      <h1>Mon Panier · Yorkide</h1>
+      <button type="button" class="share-cart-top-btn" onclick="shareEntireCart()" title="Partager le panier">
+        <i class="fa-solid fa-share-nodes"></i> Partager
+      </button>
+    </div>
+  </header>
+
+  <main class="cart-main">
+
+    <!-- FILTRE PAR CATÉGORIE -->
+    <section class="cart-card category-strip-card">
+      <div class="strip-head">
+        <span class="strip-label"><i class="fa-solid fa-layer-group"></i> Catégories</span>
+        <span class="strip-count" id="selectedCountBadge">0 sélectionné(s)</span>
+      </div>
+      <div class="category-pills" id="cartCategoryPills"></div>
+    </section>
+
+    <!-- GRILLE PRINCIPALE -->
+    <div class="cart-layout-grid">
+
+      <!-- COLONNE GAUCHE : ARTICLES DU PANIER -->
+      <section class="cart-card items-panel" id="cartItemsSection">
+        <div class="items-toolbar">
+          <h2 class="sec-title"><i class="fa-solid fa-cart-shopping"></i> Articles du panier</h2>
+          <div class="bulk-actions">
+            <button type="button" class="mini-action-btn" onclick="setAllItemsSelected(true)">
+              Tout sélectionner
+            </button>
+            <button type="button" class="mini-action-btn light" onclick="setAllItemsSelected(false)">
+              Tout désélectionner
+            </button>
+          </div>
+        </div>
+
+        <div id="cartItemsContainer"></div>
+      </section>
+
+      <!-- COLONNE DROITE : COUPON, POINTS & RÉSUMÉ -->
+      <aside class="cart-sidebar">
+
+        <!-- COUPON PROMOTIONNEL -->
+        <section class="cart-card">
+          <h2 class="sec-title"><i class="fa-solid fa-ticket"></i> Coupon promotionnel</h2>
+          <div class="coupon-row">
+            <input type="text" id="couponCodeInput" placeholder="Ex : YORKIDE300">
+            <button type="button" class="btn-navy" onclick="applyCouponCode()">Appliquer</button>
+            <button type="button" class="btn-light" onclick="clearCouponCode()">Retirer</button>
+          </div>
+          <small class="helper-note" id="couponFeedback">
+            Exemple : 300 HTG de réduction dès 3 000 HTG d'achat.
+          </small>
+        </section>
+
+        <!-- POINTS DE TIRAGE (3-5% AVEC COUPON / 10-15% SANS COUPON) -->
+        <section class="cart-card">
+          <div class="points-header">
+            <h2 class="sec-title"><i class="fa-solid fa-coins"></i> Utiliser mes points (tirage)</h2>
+            <span class="pts-pill" id="availablePointsBadge">0 pts</span>
+          </div>
+
+          <p class="helper-note" id="pointsRuleText">
+            Sans coupon : utilisez entre 10% et 15% de vos points. Avec coupon : entre 3% et 5%.
+          </p>
+
+          <div class="points-controls">
+            <label class="toggle-check">
+              <input type="checkbox" id="usePointsCheckbox" onchange="recalculateCart()">
+              <span>Appliquer les points</span>
+            </label>
+
+            <div class="slider-box">
+              <label for="pointsPercentRange">
+                Pourcentage des points : <strong id="pointsPercentLabel">10%</strong>
+              </label>
+              <input type="range" id="pointsPercentRange" min="10" max="15" value="10" oninput="onPointsRangeChange()">
+            </div>
+          </div>
+        </section>
+
+        <!-- RÉSUMÉ DE LA COMMANDE -->
+        <section class="cart-card summary-card">
+          <h2 class="sec-title"><i class="fa-solid fa-receipt"></i> Résumé de la commande</h2>
+
+          <div class="sum-line">
+            <span>Sous-total (sélection)</span>
+            <strong id="sumSubtotal">0 HTG</strong>
+          </div>
+          <div class="sum-line discount">
+            <span>Réduction coupon</span>
+            <strong id="sumCouponDiscount">-0 HTG</strong>
+          </div>
+          <div class="sum-line discount">
+            <span>Réduction points (<span id="sumPointsUsed">0 pts</span>)</span>
+            <strong id="sumPointsDiscount">-0 HTG</strong>
+          </div>
+          <div class="sum-line">
+            <span>Livraison (<span id="sumDeliveryZone">Pétion-Ville — Bois Moquette</span>)</span>
+            <strong id="sumDeliveryFee">100 HTG</strong>
+          </div>
+          <div class="sum-line total-line">
+            <span>Total à payer</span>
+            <strong id="sumGrandTotal">0 HTG</strong>
+          </div>
+
+          <button type="button" class="checkout-btn" onclick="confirmOrder()">
+            <i class="fa-solid fa-check-circle"></i> Valider la commande
+          </button>
+
+          <button type="button" class="share-cart-full-btn" onclick="shareEntireCart()">
+            <i class="fa-solid fa-share-nodes"></i> Partager mon panier
+          </button>
+        </section>
+
+      </aside>
+    </div>
+
+    <!-- SUGGESTIONS DE PRODUITS EN BAS DU PANIER -->
+    <section class="cart-card suggestions-card" id="cartSuggestionsSection">
+      <div class="suggestions-head">
+        <h2 class="sec-title"><i class="fa-solid fa-sparkles"></i> Vous aimerez aussi</h2>
+        <small>Cliquez sur la photo pour la fiche produit, ou sur Ajouter pour choisir la taille / couleur</small>
+      </div>
+      <div class="suggestions-grid" id="cartSuggestionsGrid"></div>
+    </section>
+
+  </main>
+
+  <!-- PETIT ONGLET / MODALE DANS LE PANIER : CHOIX TAILLE / COULEUR / NUMÉRO -->
+  <div class="variant-sheet-backdrop" id="variantSheetBackdrop" onclick="closeVariantSheet(event)">
+    <div class="variant-sheet-card" onclick="event.stopPropagation()">
+      <div class="variant-sheet-head">
+        <div class="variant-sheet-prod">
+          <img id="vsImg" src="" alt="" class="variant-sheet-thumb">
+          <div>
+            <strong id="vsTitle">Produit</strong>
+            <div id="vsPrice" class="variant-sheet-price">0 HTG</div>
+          </div>
+        </div>
+        <button type="button" class="variant-close-btn" onclick="closeVariantSheet()" title="Fermer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="variant-group" id="vsSizeGroup">
+        <label class="variant-label">Choisir la taille / pointure</label>
+        <div class="variant-options" id="vsSizeOptions"></div>
+      </div>
+
+      <div class="variant-group" id="vsColorGroup">
+        <label class="variant-label">Choisir la couleur</label>
+        <div class="variant-options" id="vsColorOptions"></div>
+      </div>
+
+      <div class="variant-group" id="vsNumberGroup">
+        <label class="variant-label">Choisir le numéro / modèle</label>
+        <div class="variant-options" id="vsNumberOptions"></div>
+      </div>
+
+      <button type="button" class="variant-confirm-btn" id="vsConfirmBtn" onclick="confirmVariantToCart()">
+        <i class="fa-solid fa-cart-plus"></i> Ajouter au panier
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="cartToast"></div>
+
+  <script src="yorkide-config.js"></script>
+  <script src="yorkide-guard.js"></script>
+  <script src="catalogue-data.js"></script>
+  <script src="yorkide-sync.js"></script>
+  <script src="yorkide-events.js"></script>
+  <script src="panier.js"></script>
+  <script src="tracker.js"></script>
+</body>
+</html>

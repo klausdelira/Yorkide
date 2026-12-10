@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yorkide — Administration Complète</title>
+  <meta name="description" content="Administration Yorkide." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0e5a73" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="fa-offline.css">
+</head>
+<body>
+
+  <!-- PORTAIL D'ACCÈS ADMIN -->
+  <div class="admin-gate" id="adminGate">
+    <form class="gate-card" onsubmit="unlockAdminPanel(event)">
+      <div class="gate-badge">YORKIDE · ADMINISTRATION</div>
+      <h1>Espace Administrateur</h1>
+      <p>Connectez-vous pour valider les paiements, suivre les commandes, gérer le trafic, les graphiques de vente, les points, les coupons, les messages écran et le catalogue.</p>
+
+      <div class="gate-field">
+        <label for="adminEmailInput">E-mail administrateur (obligatoire avec Supabase)</label>
+        <input type="email" id="adminEmailInput" placeholder="admin@yorkide.com">
+      </div>
+
+      <div class="gate-field">
+        <label for="adminPassInput">Mot de passe / Code d'accès *</label>
+        <input type="password" id="adminPassInput" placeholder="••••••••" required>
+      </div>
+
+      <button type="submit" class="gate-btn">
+        <i class="fa-solid fa-shield-halved"></i> Accéder au tableau de bord
+      </button>
+    </form>
+  </div>
+
+  <!-- TABLEAU DE BORD PRINCIPAL -->
+  <div class="admin-shell" id="adminShell" style="display:none;">
+    <header class="admin-topbar">
+      <div class="brand-cluster">
+        <span class="logo-dot">YK</span>
+        <div>
+          <strong>Yorkide — Administration</strong>
+          <small id="dbSyncBadge">Mode Local + Prêt Supabase</small>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a href="index.html" class="top-link"><i class="fa-solid fa-store"></i> Boutique</a>
+        <button type="button" class="lock-btn" onclick="lockAdminPanel()">
+          <i class="fa-solid fa-lock"></i> Verrouiller
+        </button>
+      </div>
+    </header>
+
+    <!-- NAVIGATION ONGLETS -->
+    <nav class="admin-tabs" id="adminTabs">
+      <button type="button" class="tab-btn active" data-tab="tab-overview" onclick="switchAdminTab('tab-overview', this)">
+        <i class="fa-solid fa-chart-line"></i> Trafic &amp; Graphiques
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab-products" onclick="switchAdminTab('tab-products', this)">
+        <i class="fa-solid fa-box-open"></i> Produits &amp; WhatsApp
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab-members" onclick="switchAdminTab('tab-members', this)">
+        <i class="fa-solid fa-award"></i> Membres &amp; Points
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab-promos" onclick="switchAdminTab('tab-promos', this)">
+        <i class="fa-solid fa-bullhorn"></i> Coupons &amp; Pop-ups
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab-orders" onclick="switchAdminTab('tab-orders', this)">
+        <i class="fa-solid fa-truck"></i> Commandes &amp; Livraison
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab-events" onclick="switchAdminTab('tab-events', this)">
+        <i class="fa-solid fa-bullhorn"></i> Événements
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab-stock" onclick="switchAdminTab('tab-stock', this)">
+        <i class="fa-solid fa-box-open"></i> Stock
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab-wheel" onclick="switchAdminTab('tab-wheel', this)">
+        <i class="fa-solid fa-gift"></i> Tirage du samedi
+      </button>
+    </nav>
+
+    <main class="admin-main">
+
+      <!-- ===================================================== -->
+      <!-- ONGLET 1 : TRAFIC, STATISTIQUES & GRAPHIQUES DE VENTE -->
+      <!-- ===================================================== -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="stats-grid" id="adminStatsGrid"></div>
+
+        <div class="panel-box">
+          <div class="panel-head-row">
+            <h2 class="box-title"><i class="fa-solid fa-chart-column"></i> Suivi des ventes &amp; saisons</h2>
+            <div class="filter-controls">
+              <select id="chartPeriodMode" onchange="renderAnalyticsCharts()">
+                <option value="monthly">Par mois (Année en cours)</option>
+                <option value="yearly">Par année</option>
+              </select>
+              <input type="date" id="seasonStartDate" title="Début de période / saison" onchange="renderAnalyticsCharts()">
+            </div>
+          </div>
+
+          <div class="charts-two-col">
+            <div class="chart-card">
+              <h3>Évolution des ventes (HTG)</h3>
+              <canvas id="salesChartCanvas" height="210"></canvas>
+            </div>
+            <div class="chart-card">
+              <h3>Produits les plus vendus &amp; délai de vente</h3>
+              <canvas id="topProductsCanvas" height="210"></canvas>
+            </div>
+          </div>
+
+          <div class="season-summary" id="seasonSummaryBox"></div>
+        </div>
+
+        <div class="panel-box">
+          <h2 class="box-title"><i class="fa-solid fa-shoe-prints"></i> Activité récente (Visites, Entrées, Sorties &amp; Tirages)</h2>
+          <div id="recentTrafficTable"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- ONGLET 2 : CATALOGUE PRODUITS & RÈGLE WHATSAPP        -->
+      <!-- ===================================================== -->
+      <section class="tab-panel" id="tab-products">
+        <div class="panel-box">
+          <h2 class="box-title"><i class="fa-solid fa-circle-plus"></i> Lancer un nouveau produit</h2>
+
+          <form class="prod-form" id="addProductForm" onsubmit="handleCreateProduct(event)">
+            <div class="form-grid">
+              <div class="f-group">
+                <label for="pTitle">Nom du produit *</label>
+                <input type="text" id="pTitle" placeholder="Ex : Parfum Sauvage 100ml" required>
+              </div>
+
+              <div class="f-group">
+                <label for="pCategory">Catégorie principale *</label>
+                <select id="pCategory" onchange="syncSubCategoriesDropdown()" required></select>
+              </div>
+
+              <div class="f-group">
+                <label for="pSubCategory">Sous-catégorie *</label>
+                <select id="pSubCategory" required></select>
+              </div>
+
+              <div class="f-group">
+                <label for="pOldPriceUsd">Ancien prix ($ US)</label>
+                <input type="number" id="pOldPriceUsd" step="0.01" min="0" placeholder="25.00" oninput="previewDiscountBadge()">
+              </div>
+
+              <div class="f-group">
+                <label for="pPriceUsd">Nouveau prix détail ($ US) *</label>
+                <input type="number" id="pPriceUsd" step="0.01" min="0.1" placeholder="18.00" oninput="previewDiscountBadge()" required>
+              </div>
+
+              <div class="f-group">
+                <label for="pDiscountPct">Remise calculée (%)</label>
+                <input type="number" id="pDiscountPct" min="0" max="95" value="0" readonly>
+              </div>
+
+              <div class="f-group">
+                <label for="pWholesaleUsd">Prix gros unitaire ($ US)</label>
+                <input type="number" id="pWholesaleUsd" step="0.01" min="0.1" placeholder="14.50">
+              </div>
+
+              <div class="f-group">
+                <label for="pThreshold">Seuil gros (pcs)</label>
+                <input type="number" id="pThreshold" min="1" value="6">
+              </div>
+
+              <div class="f-group">
+                <label for="pWhatsappQty">Déclencher WhatsApp dès (pcs)</label>
+                <input type="number" id="pWhatsappQty" min="1" placeholder="Ex : 15">
+              </div>
+
+              <div class="f-group">
+                <label for="pStockQty">Stock disponible *</label>
+                <input type="number" id="pStockQty" min="0" value="30" required>
+              </div>
+
+              <div class="f-group full-col">
+                <label for="pImg">URL de la photo du produit *</label>
+                <input type="url" id="pImg" placeholder="https://images.unsplash.com/..." required>
+              </div>
+
+              <div class="f-group full-col">
+                <label for="pExtraImgs">Autres photos (une URL par ligne, optionnel)</label>
+                <textarea id="pExtraImgs" rows="2" placeholder="https://.../photo2.jpg&#10;https://.../photo3.jpg"></textarea>
+              </div>
+
+              <div class="f-group full-col">
+                <label for="pColors">Couleurs disponibles (séparées par des virgules)</label>
+                <input type="text" id="pColors" placeholder="Ex : Noir:#1e293b, Rouge:#dc2626, Bleu Marine:#0f172a">
+              </div>
+
+              <div class="f-group">
+                <label for="pSizes">Tailles disponibles</label>
+                <input type="text" id="pSizes" placeholder="Ex : 38, 39, 40  ou  S, M, L">
+              </div>
+
+              <div class="f-group">
+                <label for="pFormats">Formats (optionnel)</label>
+                <input type="text" id="pFormats" placeholder="Ex : 1 Paire, Lot Gros">
+              </div>
+
+              <div class="f-group full-col">
+                <label for="pDesc">Description du produit</label>
+                <textarea id="pDesc" rows="2" placeholder="Détails, contenance, matière..."></textarea>
+              </div>
+            </div>
+
+            <div class="form-btns">
+              <button type="submit" class="btn-primary">
+                <i class="fa-solid fa-rocket"></i> Lancer le produit maintenant
+              </button>
+              <button type="button" class="btn-secondary" onclick="downloadCatalogueDataJs()">
+                <i class="fa-solid fa-download"></i> Télécharger catalogue-data.js
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-box">
+          <h2 class="box-title"><i class="fa-solid fa-boxes-stacked"></i> Catalogue actif (<span id="prodCountLabel">0</span>)</h2>
+          <div id="adminProductsList"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- ONGLET 3 : MEMBRES INSCRITS, POINTS & CADEAUX         -->
+      <!-- ===================================================== -->
+      <section class="tab-panel" id="tab-members">
+        <div class="panel-box">
+          <div class="panel-head-row">
+            <h2 class="box-title"><i class="fa-solid fa-users"></i> Comptes inscrits &amp; gestion des points</h2>
+            <input type="search" id="memberSearchInput" class="search-mini" placeholder="Rechercher nom ou téléphone..." oninput="renderMembersList()">
+          </div>
+          <div id="adminMembersList"></div>
+        </div>
+
+        <div class="panel-box">
+          <h2 class="box-title"><i class="fa-solid fa-gift"></i> Historique des points &amp; cadeaux attribués</h2>
+          <div id="pointLogsList"></div>
+        </div>
+
+        <div class="panel-box">
+          <h2 class="box-title"><i class="fa-solid fa-paper-plane"></i> Envoyer un cadeau ou un message à un compte</h2>
+          <form id="giftForm" onsubmit="handleSendGift(event)">
+            <div class="f-group">
+              <label for="giftTarget">Compte *</label>
+              <select id="giftTarget"></select>
+            </div>
+            <div class="f-group">
+              <label for="giftPoints">Points cadeau (optionnel — 1 pt = 0,50 HTG)</label>
+              <input type="number" id="giftPoints" step="10" placeholder="Ex : 200 (négatif pour retirer)">
+            </div>
+            <div class="f-group">
+              <label for="giftTitle">Titre du message (optionnel)</label>
+              <input type="text" id="giftTitle" placeholder="Ex : Merci pour votre fidélité !">
+            </div>
+            <div class="f-group">
+              <label for="giftBody">Message (optionnel)</label>
+              <textarea id="giftBody" rows="2" placeholder="Le message s'affichera à ce client seulement"></textarea>
+            </div>
+            <div class="f-group">
+              <label for="giftCoupon">Code coupon à joindre (optionnel)</label>
+              <input type="text" id="giftCoupon" placeholder="Ex : YORKIDE15">
+            </div>
+            <div class="f-group">
+              <label><input type="checkbox" id="giftWa"> Ouvrir aussi WhatsApp avec ce message (envoi depuis votre téléphone)</label>
+            </div>
+            <button type="submit" class="btn-primary"><i class="fa-solid fa-gift"></i> Envoyer à ce compte</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- ONGLET 4 : COUPONS & MESSAGES POP-UP SUR ÉCRAN        -->
+      <!-- ===================================================== -->
+      <section class="tab-panel" id="tab-promos">
+        <div class="two-col-forms">
+          <!-- CRÉER UN COUPON -->
+          <div class="panel-box">
+            <h2 class="box-title"><i class="fa-solid fa-ticket"></i> Créer un coupon</h2>
+            <form onsubmit="handleCreateCoupon(event)" class="stacked-form">
+              <div class="f-group">
+                <label for="cpCode">Code coupon *</label>
+                <input type="text" id="cpCode" placeholder="Ex : YORKIDE15" required>
+              </div>
+              <div class="f-group">
+                <label for="cpType">Type de remise *</label>
+                <select id="cpType">
+                  <option value="percent">Pourcentage (%)</option>
+                  <option value="fixed_htg">Montant fixe (HTG)</option>
+                  <option value="fixed_usd">Montant fixe ($ US)</option>
+                </select>
+              </div>
+              <div class="f-group">
+                <label for="cpValue">Valeur *</label>
+                <input type="number" id="cpValue" step="0.01" min="1" placeholder="15" required>
+              </div>
+              <div class="f-group">
+                <label for="cpMaxUses">Utilisations max</label>
+                <input type="number" id="cpMaxUses" min="1" value="50">
+              </div>
+              <button type="submit" class="btn-primary">
+                <i class="fa-solid fa-plus"></i> Activer le coupon
+              </button>
+            </form>
+
+            <div class="sub-list" id="activeCouponsList"></div>
+          </div>
+
+          <!-- ENVOYER UN MESSAGE / POP-UP SUR ÉCRAN -->
+          <div class="panel-box">
+            <h2 class="box-title"><i class="fa-solid fa-window-restore"></i> Message pop-up sur écran</h2>
+            <form onsubmit="handleCreateScreenMessage(event)" class="stacked-form">
+              <div class="f-group">
+                <label for="msgTitle">Titre du message *</label>
+                <input type="text" id="msgTitle" placeholder="Ex : Cadeau spécial Yorkide !" required>
+              </div>
+              <div class="f-group">
+                <label for="msgBody">Texte affiché à l'écran *</label>
+                <textarea id="msgBody" rows="2" placeholder="Men kisa w genyen ou menm pandan tan sa..." required></textarea>
+              </div>
+              <div class="f-group">
+                <label for="msgImage">URL image cadeau / bannière (optionnel)</label>
+                <input type="url" id="msgImage" placeholder="https://...">
+              </div>
+              <div class="f-group">
+                <label for="msgCouponCode">Joindre un code coupon (optionnel)</label>
+                <input type="text" id="msgCouponCode" placeholder="Ex : YORKIDE15">
+              </div>
+              <div class="f-group">
+                <label for="msgAudience">Destinataires *</label>
+                <select id="msgAudience" onchange="toggleSpecificMemberSelect()">
+                  <option value="all">Tous les visiteurs du site</option>
+                  <option value="guests">Visiteurs non inscrits uniquement</option>
+                  <option value="members">Membres inscrits uniquement</option>
+                  <option value="specific_user">Un membre précis</option>
+                </select>
+              </div>
+              <div class="f-group" id="specificMemberGroup" style="display:none;">
+                <label for="msgTargetMember">Choisir le membre</label>
+                <select id="msgTargetMember"></select>
+              </div>
+              <button type="submit" class="btn-primary">
+                <i class="fa-solid fa-paper-plane"></i> Diffuser sur l'écran
+              </button>
+            </form>
+
+            <div class="sub-list" id="activeMessagesList"></div>
+          </div>
+        </div>
+      </section>
+      <!-- ===================================================== -->
+      <!-- ONGLET : ÉVÉNEMENTS (réductions, achat par points, thème) -->
+      <!-- ===================================================== -->
+      <section class="tab-panel" id="tab-events">
+        <div class="panel-box">
+          <h2 class="box-title"><i class="fa-solid fa-bullhorn"></i> Programmer un événement</h2>
+          <form id="evForm" onsubmit="handleCreateEvent(event)">
+            <div class="f-group">
+              <label for="evName">Nom de l'événement *</label>
+              <input type="text" id="evName" placeholder="Ex : Nouvel An -30 %">
+            </div>
+            <div class="f-group">
+              <label for="evType">Type *</label>
+              <select id="evType" onchange="evTypeChanged()">
+                <option value="discount">Réduction sur toutes les commandes</option>
+                <option value="points_buy">Achat de produits avec les points</option>
+              </select>
+            </div>
+            <div class="f-group">
+              <label for="evStart">Début *</label>
+              <input type="datetime-local" id="evStart">
+            </div>
+            <div class="f-group">
+              <label for="evEnd">Fin *</label>
+              <input type="datetime-local" id="evEnd">
+            </div>
+
+            <div id="evDiscountBox">
+              <div class="f-group">
+                <label for="evPercent">Réduction (%) *</label>
+                <input type="number" id="evPercent" min="1" max="90" value="30">
+              </div>
+              <div class="f-group">
+                <label><input type="checkbox" id="evBlockEarn" checked> Ne pas donner de points (cashback 5 %) sur les commandes de cet événement</label>
+              </div>
+              <div class="f-group">
+                <label><input type="checkbox" id="evBlockUse" checked> Désactiver l'utilisation des points pendant l'événement</label>
+              </div>
+            </div>
+
+            <div id="evPointsBox" style="display:none">
+              <div class="f-group">
+                <label>Produits achetables avec les points (prix en points : laissez vide pour le calcul automatique, 1 pt = 0,50 HTG)</label>
+                <input type="search" id="evProductSearch" placeholder="Rechercher un produit..." oninput="renderEvProductPicker()">
+                <div id="evProductList" style="max-height:260px;overflow:auto"></div>
+              </div>
+              <div class="f-group">
+                <label for="evMaxPts">Limite de points par client pour cet événement (0 = sans limite)</label>
+                <input type="number" id="evMaxPts" min="0" step="100" value="10000">
+              </div>
+              <p><small>Pendant l'événement, ces produits s'achètent uniquement avec les points : le solde du client diminue automatiquement et si la commande est rejetée, les points sont rendus.</small></p>
+            </div>
+
+            <div class="f-group">
+              <label for="evPreset">Thème du site pendant l'événement</label>
+              <select id="evPreset" onchange="evPresetChanged()">
+                <option value="nouvel_an">🎆 Nouvel An</option>
+                <option value="noel">🎄 Noël</option>
+                <option value="carnaval">🎭 Carnaval</option>
+                <option value="fete_meres">💐 Fête des mères</option>
+                <option value="drapeau">🇭🇹 Fête du drapeau</option>
+                <option value="black_friday">🛍️ Black Friday</option>
+                <option value="custom">🎨 Personnalisé</option>
+              </select>
+            </div>
+            <div class="f-group">
+              <label for="evAccent">Couleur principale</label>
+              <input type="color" id="evAccent" value="#d4a017">
+            </div>
+            <div class="f-group">
+              <label for="evEmoji">Emoji / décor</label>
+              <input type="text" id="evEmoji" value="🎆" maxlength="4">
+            </div>
+            <div class="f-group">
+              <label for="evMessage">Message dans la bannière (optionnel)</label>
+              <input type="text" id="evMessage" placeholder="Ex : Bonne année Yorkide !">
+            </div>
+            <button type="submit" class="btn-primary"><i class="fa-solid fa-bullhorn"></i> Programmer l'événement</button>
+          </form>
+        </div>
+
+        <div class="panel-box">
+          <h2 class="box-title"><i class="fa-solid fa-award"></i> Limite de points par défaut</h2>
+          <p><small>Nombre maximum de points qu'un client peut dépenser par événement « achat par points » (10 000 pts = 5 000 HTG). Vous pouvez aussi la modifier événement par événement dans la liste ci-dessous. 0 = sans limite.</small></p>
+          <div class="f-group">
+            <input type="number" id="evDefaultLimit" min="0" step="100" value="10000">
+          </div>
+          <button type="button" class="btn-primary" onclick="saveDefaultPointsLimit()">Enregistrer la limite par défaut</button>
+          <p><small>Notifications WhatsApp / SMS / push : envoyées automatiquement au début et à la fin de chaque événement par le serveur Supabase (voir INSTALLATION-VERIFICATION.md).</small></p>
+        </div>
+
+        <div class="panel-box">
+          <h2 class="box-title"><i class="fa-solid fa-bullhorn"></i> Calendrier des événements</h2>
+          <div id="adminEventsAgenda"></div>
+        </div>
+
+        <div class="panel-box">
+          <h2 class="box-title"><i class="fa-bullhorn></i> Tous les événements</h2>
+          <div id="adminEventsList"></div>
+        </div>
+      </section>
+
+
+      <!-- ===================================================== -->
+      <section class="tab-panel" id="tab-orders">
+        <div class="panel-box">
+          <div class="panel-head-row">
+            <h2 class="box-title"><i class="fa-solid fa-truck-fast"></i> Gestion des commandes &amp; livraisons</h2>
+            <div class="filter-controls">
+              <select id="adminOrderStatusFilter" onchange="renderAdminOrders()">
+                <option value="all">Tous les statuts</option>
+                <option value="verify">🔔 À vérifier</option>
+                <option value="En attente">En attente</option>
+                <option value="En attente de validation">En attente de validation (WhatsApp)</option>
+                <option value="Validée">Validée</option>
+                <option value="En préparation">En préparation</option>
+                <option value="En livraison">En livraison</option>
+                <option value="Livré">Livré</option>
+                <option value="Rejetée">Rejetée</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="adminOrdersList"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- ONGLET : GESTION DU STOCK                             -->
+      <!-- ===================================================== -->
+      <section class="tab-panel" id="tab-stock">
+        <div class="panel-box">
+          <div class="panel-head-row">
+            <h2 class="box-title"><i class="fa-solid fa-box-open"></i> Gestion du stock</h2>
+            <input type="search" id="stockSearch" class="search-mini" placeholder="Rechercher un produit..." oninput="renderStock()">
+          </div>
+          <p><small>Le stock diminue automatiquement quand une commande est <strong>validée</strong> (et revient si elle est rejetée ensuite). Un produit à 0 s'affiche « Épuisé » et ne peut plus être commandé. Un produit « Non suivi » n'a pas de limite.</small></p>
+          <div class="f-group">
+            <label for="stockLowLimit">Alerte stock bas à partir de</label>
+            <input type="number" id="stockLowLimit" min="0" value="3" onchange="renderStock()">
+          </div>
+          <div class="f-group">
+            <select id="stockFilter" onchange="renderStock()">
+              <option value="all">Tous les produits</option>
+              <option value="low">⚠️ Stock bas / épuisé</option>
+              <option value="untracked">Non suivis</option>
+            </select>
+          </div>
+          <div id="stockAlerts"></div>
+          <div id="stockList"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- ONGLET : TIRAGE DU SAMEDI (cadeaux de la roue)        -->
+      <!-- ===================================================== -->
+      <section class="tab-panel" id="tab-wheel">
+        <div class="two-col-forms">
+          <div class="panel-box">
+            <h2 class="box-title"><i class="fa-solid fa-gift"></i> Cadeaux de la roue</h2>
+            <form onsubmit="addWheelGift(event)" class="stacked-form">
+              <div class="f-group">
+                <label for="wkType">Type de cadeau *</label>
+                <select id="wkType" onchange="toggleWheelDiscount()">
+                  <option value="points">Points</option>
+                  <option value="coupon">Coupon</option>
+                  <option value="product">Produit cadeau</option>
+                  <option value="jackpot">Jackpot</option>
+                  <option value="extra_spin">+1 Lancer gratuit</option>
+                </select>
+              </div>
+              <div class="f-group">
+                <label for="wkValue">Valeur * <small>(nombre de points / code coupon / nom du cadeau)</small></label>
+                <input type="text" id="wkValue" placeholder="Ex : 200  |  YORKIDE15  |  Montre Connectée">
+              </div>
+              <div class="f-group" id="wkDiscountGroup" style="display:none">
+                <label for="wkDiscount">Remise du coupon</label>
+                <input type="text" id="wkDiscount" value="-10%" placeholder="-10%">
+              </div>
+              <div class="f-group">
+                <label for="wkIcon">Emoji (optionnel)</label>
+                <input type="text" id="wkIcon" maxlength="4" placeholder="🎁">
+              </div>
+              <div class="f-group">
+                <label for="wkChance">Chance de sortir (%) * <small>(le total des 8 cadeaux doit faire 100 %)</small></label>
+                <input type="number" id="wkChance" min="0" max="100" step="0.1" placeholder="Ex : 12.5">
+              </div>
+              <div class="form-btns">
+                <button type="submit" class="btn-primary"><i class="fa-solid fa-plus"></i> Ajouter à la roue</button>
+              </div>
+            </form>
+            <div class="list-box" id="wheelDraftList"></div>
+            <div class="form-btns">
+              <button type="button" class="btn-secondary" onclick="equalizeWheelChances()">Répartir les % également</button>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <h2 class="box-title"><i class="fa-solid fa-rocket"></i> Publier pour un samedi</h2>
+            <div class="f-group">
+              <label for="wkSaturday">Samedi de début *</label>
+              <input type="date" id="wkSaturday">
+            </div>
+            <p><small>La roue doit avoir exactement 8 cadeaux et le total des chances doit faire 100 %. Cette roue reste active jusqu'au prochain samedi publié.</small></p>
+            <div class="form-btns">
+              <button type="button" class="btn-primary" onclick="publishWheelWeek()"><i class="fa-solid fa-rocket"></i> Publier cette roue</button>
+              <button type="button" class="btn-secondary" onclick="clearWheelDraft()">Vider la liste</button>
+            </div>
+            <h3 class="box-title" style="margin-top:16px">Roues publiées</h3>
+            <div class="list-box" id="wheelWeeksList"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="toast" id="adminToast"></div>
+
+  <script src="yorkide-config.js"></script>
+  <script src="yorkide-guard.js"></script>
+  <script src="catalogue-data.js"></script>
+  <script src="yorkide-events.js"></script>
+  <script src="admin.js"></script>
+  <script src="admin-events.js"></script>
+  <script src="admin-stock.js"></script>
+  <script src="admin-server.js"></script>
+</body>
+</html>

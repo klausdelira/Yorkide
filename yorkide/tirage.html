@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tirage Yorkide</title>
+  <meta name="description" content="Tirage hebdomadaire Yorkide : points et cadeaux." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0e5a73" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="tirage.css" />
+</head>
+<body>
+
+  <button id="btnOuvrirTiraj" class="btn-trigger-tiraj">🎁 Ouvrir le Tirage Yorkide</button>
+
+  <div id="yorkideTirajOverlay" class="tiraj-overlay active">
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Bouton fèmen ki voye dirèkteman sou kont Vous (vous.html) -->
+    <a href="vous.html" class="tiraj-back" id="btnRetourVous" aria-label="Retour vers Vous">&#8592; Retour</a>
+
+    <button id="btnFermerTiraj" class="tiraj-close" title="Retour vers Vous" aria-label="Fermer et aller vers Vous">&times;</button>
+
+    <div class="tiraj-container">
+      <div class="tiraj-header">
+        <span class="tiraj-badge" id="semaineBadge">🔷 TIRAGE HEBDOMADAIRE • YORKIDE 🔷</span>
+        <h2 class="tiraj-title">Tournez pour gagner des <span>Points &amp; Cadeaux</span></h2>
+        <p class="tiraj-subtitle">1 lancer par compte chaque samedi • Retour direct vers votre compte Vous</p>
+      </div>
+
+      <!-- ROUE 8 CASES -->
+      <div id="wheelWrapper" class="wheel-wrapper">
+        <div class="wheel-pointer">
+          <div class="pointer-pin"></div>
+        </div>
+
+        <div class="wheel-glow"></div>
+
+        <div class="wheel-outer-ring">
+          <canvas id="wheelCanvas" width="340" height="340"></canvas>
+          <div class="wheel-center-gift">
+            <div class="gift-box-icon">🎁</div>
+          </div>
+        </div>
+
+        <button id="btnTourner" class="btn-tourner">
+          <span class="arrows-left">&raquo;</span>
+          <span class="btn-text">Tourner</span>
+          <span class="arrows-right">&laquo;</span>
+        </button>
+
+        <p class="tiraj-footer-note">
+          Essais restants ce samedi : <strong id="essaisCount">…</strong>
+        </p>
+      </div>
+
+      <!-- CARTE DE RÉCOMPENSE AU PREMIER PLAN LORSQUE LA ROUE RECULE -->
+      <div id="rewardRevealCard" class="reward-reveal-card">
+        <div class="reward-rays"></div>
+        <div class="reward-content">
+          <span class="reward-tag" id="rewardTag">FÉLICITATIONS !</span>
+          <div id="rewardIcon" class="reward-icon">🏆</div>
+          <h3 id="rewardTitle" class="reward-title">+200 Points</h3>
+          <p id="rewardDesc" class="reward-desc">Ajoutés directement à votre espace Points dans Vous.</p>
+          <div class="reward-balance-box">
+            Solde Points (Vous) : <strong id="newPointsBalance">0</strong> pts
+          </div>
+          <button id="btnReclamer" class="btn-reclamer">Voir dans Vous</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- <script src="catalogue-data.js"></script> -->
+  <script src="yorkide-config.js"></script>
+  <script src="yorkide-guard.js"></script>
+  <script src="yorkide-sync.js"></script>
+  <script src="yorkide-events.js"></script>
+  <script src="tirage.js"></script>
+  <script src="tracker.js"></script>
+</body>
+</html>

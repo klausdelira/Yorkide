@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yorkide — Paramètres</title>
+  <meta name="description" content="Paramètres de votre compte Yorkide." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0e5a73" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="parametres.css">
+  <link rel="stylesheet" href="fa-offline.css">
+  <link rel="stylesheet" href="tracker-popup.css">
+</head>
+<body>
+
+  <!-- EN-TÊTE -->
+  <header class="top-bar">
+    <a href="vous.html" class="back-btn" title="Retour">
+      <i class="fa-solid fa-chevron-left"></i>
+    </a>
+    <h1>Paramètres</h1>
+    <span class="spacer"></span>
+  </header>
+
+  <main class="page-wrap">
+
+    <!-- BLOC SÉCURITÉ COMPTE -->
+    <section class="security-card">
+      <div class="sec-head">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Votre compte est protégé</span>
+      </div>
+      <p class="sec-desc">
+        Yorkide protège vos préférences et les garde privées, sécurisées et enregistrées sur votre appareil.
+      </p>
+      <div class="sec-grid">
+        <a href="inscription.html" class="sec-tile">
+          <span>Sécurité du compte</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </a>
+        <a href="vous.html" class="sec-tile">
+          <span>Confidentialité</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </a>
+        <button type="button" class="sec-tile" onclick="openAddressModal()">
+          <span>Adresse &amp; livraison</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+        <a href="vous.html" class="sec-tile">
+          <span>Centre de sécurité</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </a>
+      </div>
+    </section>
+
+    <!-- GROUPE 1 : PAIEMENT, ADRESSE, PAYS, LANGUE, DEVISE -->
+    <section class="list-group">
+      <button type="button" class="settings-item" onclick="openPaymentModal()">
+        <span class="item-label">Moyens de paiement</span>
+        <span class="item-right">
+          <span class="item-val" id="paymentValText">MonCash</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </span>
+      </button>
+
+      <button type="button" class="settings-item" onclick="openAddressModal()">
+        <span class="item-label">Adresse</span>
+        <span class="item-right">
+          <span class="item-val" id="addressValText">Pétion-Ville — Bois Moquette</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </span>
+      </button>
+
+      <button type="button" class="settings-item" onclick="cycleCountry()">
+        <span class="item-label">Pays &amp; région</span>
+        <span class="item-right">
+          <span class="item-val" id="countryValText">Haïti</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </span>
+      </button>
+
+      <button type="button" class="settings-item" onclick="cycleLanguage()">
+        <span class="item-label">Langue</span>
+        <span class="item-right">
+          <span class="item-val" id="languageValText">Français</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </span>
+      </button>
+
+      <button type="button" class="settings-item" onclick="cycleCurrency()">
+        <span class="item-label">Devise</span>
+        <span class="item-right">
+          <span class="item-val" id="currencyValText">Gourdes</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </span>
+      </button>
+
+      <div class="settings-item static-row">
+        <span class="item-label">Frais de livraison (selon adresse)</span>
+        <span class="item-val strong-fee" id="deliveryFeeDisplay">100 HTG</span>
+      </div>
+    </section>
+
+    <!-- GROUPE 2 : INFOS GÉNÉRALES -->
+    <section class="list-group">
+      <a href="vous.html" class="settings-item">
+        <span class="item-label">À propos de Yorkide</span>
+        <span class="item-right"><i class="fa-solid fa-chevron-right"></i></span>
+      </a>
+      <a href="vous.html" class="settings-item">
+        <span class="item-label">Conditions générales et confidentialité</span>
+        <span class="item-right"><i class="fa-solid fa-chevron-right"></i></span>
+      </a>
+      <button type="button" class="settings-item" onclick="shareYorkide()">
+        <span class="item-label">Partager Yorkide</span>
+        <span class="item-right"><i class="fa-solid fa-chevron-right"></i></span>
+      </button>
+    </section>
+
+    <!-- GROUPE 3 : COMPTE -->
+    <section class="list-group">
+      <div class="settings-item static-row">
+        <span class="item-label">Compte actif</span>
+        <span class="item-val" id="accountStatusText">Non connecté</span>
+      </div>
+      <a href="inscription.html" class="settings-item">
+        <span class="item-label">Changer de compte</span>
+        <span class="item-right"><i class="fa-solid fa-chevron-right"></i></span>
+      </a>
+    </section>
+
+    <!-- GROUPE 4 : BOUTON DÉCONNEXION -->
+    <section class="list-group" id="logoutGroup">
+      <button type="button" class="settings-item signout-item" id="logoutBtn" onclick="signOutAccount()">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span class="item-label">Déconnexion</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- MODALE SÉLECTION D'ADRESSE & ZONE -->
+  <div class="modal-backdrop" id="addressModal">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <h3>Choisir votre adresse</h3>
+        <button type="button" class="close-x" onclick="closeAddressModal()">&times;</button>
+      </div>
+
+      <div class="zone-list" id="zoneOptionsList">
+        <button type="button" class="zone-choice" data-addr="Pétion-Ville — Bois Moquette" data-fee="100" onclick="pickAddressZone(this)">
+          <span>Pétion-Ville — Bois Moquette</span>
+          <strong>100 HTG</strong>
+        </button>
+        <button type="button" class="zone-choice" data-addr="Delmas 75" data-fee="150" onclick="pickAddressZone(this)">
+          <span>Delmas 75</span>
+          <strong>150 HTG</strong>
+        </button>
+        <button type="button" class="zone-choice" data-addr="Delmas 83" data-fee="150" onclick="pickAddressZone(this)">
+          <span>Delmas 83</span>
+          <strong>150 HTG</strong>
+        </button>
+        <button type="button" class="zone-choice" data-addr="Delmas 2" data-fee="250" onclick="pickAddressZone(this)">
+          <span>Delmas 2</span>
+          <strong>250 HTG</strong>
+        </button>
+        <button type="button" class="zone-choice" data-addr="Delmas (Autre)" data-fee="200" onclick="pickAddressZone(this)">
+          <span>Delmas (Autre)</span>
+          <strong>200 HTG</strong>
+        </button>
+      </div>
+
+      <input type="text" id="customStreetInput" class="street-input" placeholder="Précision d'adresse (rue, maison, repère)...">
+      <button type="button" class="modal-save-btn" onclick="saveCustomAddress()">Valider l'adresse</button>
+    </div>
+  </div>
+
+  <!-- MODALE MOYEN DE PAIEMENT -->
+  <div class="modal-backdrop" id="paymentModal">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <h3>Moyen de paiement</h3>
+        <button type="button" class="close-x" onclick="closePaymentModal()">&times;</button>
+      </div>
+      <div class="zone-list">
+        <button type="button" class="zone-choice" onclick="pickPaymentMethod('MonCash')">
+          <span>MonCash</span><strong>Actif</strong>
+        </button>
+        <button type="button" class="zone-choice" onclick="pickPaymentMethod('NatCash')">
+          <span>NatCash</span><strong>Actif</strong>
+        </button>
+        <button type="button" class="zone-choice" onclick="pickPaymentMethod('Virement bancaire')">
+          <span>Virement bancaire</span><strong>Actif</strong>
+        </button>
+        <button type="button" class="zone-choice" onclick="pickPaymentMethod('Carte')">
+          <span>Carte</span><strong>Actif</strong>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="paramToast"></div>
+
+  <script src="yorkide-config.js"></script>
+  <script src="yorkide-guard.js"></script>
+  <script src="yorkide-sync.js"></script>
+  <script src="yorkide-events.js"></script>
+  <script src="parametres.js"></script>
+  <script src="tracker.js"></script>
+</body>
+</html>

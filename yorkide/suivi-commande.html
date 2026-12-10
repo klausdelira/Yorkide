@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yorkide — Suivi de commande</title>
+  <meta name="description" content="Suivi de vos commandes Yorkide." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0e5a73" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="suivi.css">
+  <link rel="stylesheet" href="fa-offline.css">
+  <link rel="stylesheet" href="tracker-popup.css">
+</head>
+<body>
+
+  <!-- EN-TÊTE BLEU NAVY -->
+  <header class="suivi-header">
+    <div class="header-top-bar">
+      <a href="vous.html" class="back-btn" title="Retour à Vous">
+        <i class="fa-solid fa-arrow-left"></i>
+      </a>
+      <div class="header-titles">
+        <h1>Suivi de commande</h1>
+        <p>Historique complet et statut de vos commandes</p>
+      </div>
+      <a href="https://wa.me/50939371903?text=Bonjour%20Yorkide%2C%20j%27ai%20une%20question%20sur%20ma%20commande." target="_blank" rel="noopener" class="wa-help-btn" title="Support WhatsApp">
+        <i class="fa-brands fa-whatsapp"></i>
+      </a>
+    </div>
+
+    <!-- RÉSUMÉ RAPIDE -->
+    <div class="summary-strip">
+      <div class="summary-pill">
+        <span class="sum-label">Total commandes</span>
+        <strong id="totalOrdersCount">0</strong>
+      </div>
+      <div class="summary-pill">
+        <span class="sum-label">En cours</span>
+        <strong id="activeOrdersCount">0</strong>
+      </div>
+      <div class="summary-pill">
+        <span class="sum-label">Livrées</span>
+        <strong id="deliveredOrdersCount">0</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="suivi-main">
+
+    <!-- FILTRES PAR STATUT -->
+    <section class="filter-card">
+      <div class="status-tabs-bar" id="statusFilterBar" role="tablist" aria-label="Filtrer par statut">
+        <button type="button" class="st-tab active" data-status="all">Tout</button>
+        <button type="button" class="st-tab" data-status="En attente">En attente</button>
+        <button type="button" class="st-tab" data-status="Validée">Validée</button>
+        <button type="button" class="st-tab" data-status="En préparation">En préparation</button>
+        <button type="button" class="st-tab" data-status="En livraison">En livraison</button>
+        <button type="button" class="st-tab" data-status="Livré">Livré</button>
+        <button type="button" class="st-tab" data-status="Rejetée">Rejetée</button>
+      </div>
+    </section>
+
+    <!-- LISTE COMPLÈTE DES COMMANDES -->
+    <section class="orders-section" id="allOrdersContainer"></section>
+
+  </main>
+
+  <!-- NAVIGATION BASSE -->
+  <footer class="bottom-nav">
+    <a href="index.html" class="nav-item">
+      <i class="fa-solid fa-house"></i>
+      <span>Accueil</span>
+    </a>
+    <a href="categories.html" class="nav-item">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <span>Catégories</span>
+    </a>
+    <a href="vous.html" class="nav-item active">
+      <i class="fa-regular fa-user"></i>
+      <span>Vous</span>
+    </a>
+    <a href="panier.html" class="nav-item">
+      <span class="icon-wrap">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span class="cart-badge" id="navCartCount">0</span>
+      </span>
+      <span>Panier</span>
+    </a>
+    <a href="index.html?warehouse=local" class="warehouse-pill">
+      <span class="wp-title">Entrepôt local</span>
+      <span class="wp-sub"><i class="fa-solid fa-check"></i> Tarifs clairs</span>
+    </a>
+  </footer>
+
+  <div class="toast" id="suiviToast">Copié</div>
+
+  <script src="yorkide-config.js"></script>
+  <script src="yorkide-guard.js"></script>
+  <script src="yorkide-sync.js"></script>
+  <script src="yorkide-events.js"></script>
+  <script src="suivi.js"></script>
+  <script src="tracker.js"></script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Détails du produit — Yorkide</title>
+  <meta name="description" content="Découvrez le produit, ses couleurs et tailles, puis commandez sur Yorkide avec livraison locale en Haïti." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0e5a73" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Yorkide" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:title" content="Détails du produit — Yorkide" />
+  <meta property="og:description" content="Découvrez le produit, ses couleurs et tailles, puis commandez sur Yorkide avec livraison locale en Haïti." />
+  <meta property="og:image" content="og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="produit.css">
+  <link rel="stylesheet" href="fa-offline.css">
+  <link rel="stylesheet" href="tracker-popup.css">
+</head>
+<body>
+
+  <!-- BARRE ANCRÉE AU SCROLL -->
+  <header class="sticky-top-bar" id="stickyTopBar">
+    <a href="index.html" class="top-circle-btn" title="Retour"><i class="fa-solid fa-chevron-left"></i></a>
+    <nav class="anchor-tabs">
+      <a href="#sec-apercu" class="anchor-tab active" onclick="setAnchorTab(this)">Aperçu</a>
+      <a href="#sec-avis" class="anchor-tab" onclick="setAnchorTab(this)">Avis</a>
+      <a href="#sec-recommande" class="anchor-tab" onclick="setAnchorTab(this)">Recommandé</a>
+    </nav>
+    <div class="top-right-icons">
+      <button type="button" class="top-circle-btn" onclick="shareProduct()" title="Partager"><i class="fa-solid fa-share-nodes"></i></button>
+      <a href="index.html" class="top-circle-btn" title="Catalogue"><i class="fa-solid fa-magnifying-glass"></i></a>
+    </div>
+  </header>
+
+  <!-- 1. GALERIE PHOTO -->
+  <section class="hero-gallery" id="sec-apercu">
+    <div class="hero-overlay-controls">
+      <a href="index.html" class="glass-btn" title="Retour"><i class="fa-solid fa-chevron-left"></i></a>
+      <div class="glass-right">
+        <button type="button" class="glass-btn" onclick="shareProduct()" title="Partager"><i class="fa-solid fa-share-nodes"></i></button>
+        <a href="index.html" class="glass-btn" title="Catalogue"><i class="fa-solid fa-magnifying-glass"></i></a>
+      </div>
+    </div>
+    <img id="heroProductImg" src="" alt="Produit Yorkide" class="hero-img">
+    <div class="hero-counter" id="photoCounter">1/1</div>
+  </section>
+
+  <!-- BANNIÈRE OFFRE -->
+  <div class="festive-strip">
+    <span class="festive-badge">Offre Yorkide</span>
+    <span><i class="fa-solid fa-truck-fast"></i> Avantages automatiques dès le seuil de quantité atteint</span>
+  </div>
+
+  <!-- 2. PRIX, TITRE & MODE DÉTAIL / GROS -->
+  <section class="card-block">
+    <div class="trust-pills-row">
+      <span class="navy-pill"><i class="fa-solid fa-circle-check"></i> Détail &amp; Gros</span>
+      <span class="sky-pill"><i class="fa-solid fa-warehouse"></i> Entrepôt local · Tarifs clairs</span>
+    </div>
+
+    <h1 class="prod-main-title" id="prodTitle"></h1>
+
+    <div class="store-rating-line">
+      <span class="star-vendor-badge"><i class="fa-solid fa-award"></i> Boutique Officielle Yorkide</span>
+      <span class="sales-stat"><strong>4.8</strong> <i class="fa-solid fa-star" style="color:#0284c7;"></i> · Achats vérifiés</span>
+    </div>
+
+    <div class="mode-toggle-row">
+      <button type="button" class="mode-pill active" id="modeRetailBtn" onclick="setBuyMode('retail')">Achat Détail</button>
+      <button type="button" class="mode-pill" id="modeWholesaleBtn" onclick="setBuyMode('wholesale')">Tarifs de Gros</button>
+    </div>
+
+    <div class="price-display-row">
+      <span class="big-price" id="mainUnitPrice">0 HTG</span>
+      <span class="strike-price" id="mainOldPrice"></span>
+      <span class="discount-badge" id="discountPercentBadge">Détail</span>
+    </div>
+
+    <div class="advantage-banner" id="advantageBanner" style="display:none;"></div>
+  </section>
+
+  <!-- 3. PALIERS QUANTITÉ, VARIANTES, QUANTITÉ & WHATSAPP -->
+  <section class="card-block promo-variant-card">
+    <div class="promo-countdown-bar">
+      <span><strong>Avantage Quantité</strong> | Seuil :</span>
+      <span class="timer-pill" id="thresholdLabel">Dès 4 pcs</span>
+    </div>
+
+    <div class="wholesale-grid-box">
+      <div class="wholesale-grid-title">
+        <i class="fa-solid fa-boxes-stacked"></i> Paliers selon la quantité :
+      </div>
+      <div class="wholesale-grid" id="wholesaleTiersGrid"></div>
+    </div>
+
+    <div class="variant-section" id="colorSection">
+      <div class="variant-head">Couleur : <strong id="chosenColorText">À choisir</strong></div>
+      <div class="variant-swatches" id="colorOptionsContainer"></div>
+    </div>
+
+    <div class="variant-section" id="sizeSection">
+      <div class="variant-head">Taille / Pointure : <strong id="chosenSizeText">À choisir</strong></div>
+      <div class="variant-pills" id="sizeOptionsContainer"></div>
+    </div>
+
+    <div class="variant-section" id="formatSection">
+      <div class="variant-head">Format : <strong id="chosenFormatText">À choisir</strong></div>
+      <div class="variant-pills" id="formatOptionsContainer"></div>
+    </div>
+
+    <div class="qty-bar-row">
+      <span class="qty-label">Qté</span>
+      <div class="qty-stepper">
+        <button type="button" onclick="adjustQty(-1)">−</button>
+        <input type="number" id="qtyField" value="1" min="1" onchange="manualQtyInput(this.value)">
+        <button type="button" onclick="adjustQty(1)">+</button>
+      </div>
+      <span class="qty-total-inline">Total : <strong id="inlineSubtotal">0 HTG</strong></span>
+    </div>
+
+    <button type="button" class="whatsapp-tier-btn" id="waDiscussBtn" onclick="openWaModal()">
+      <i class="fa-brands fa-whatsapp"></i>
+      <span>Discuter de cet avantage / tarif sur WhatsApp</span>
+    </button>
+  </section>
+
+  <!-- 4. AVIS ACHETEURS VÉRIFIÉS & DÉTAILS PRODUIT (SANS ESPACE COMMENTAIRE OUVERT) -->
+  <section class="card-block" id="sec-avis">
+    <div class="reviews-header">
+      <div class="reviews-score">
+        <strong>4.8</strong> <span class="stars">★★★★★</span>
+      </div>
+      <span class="verified-only-tag">
+        <i class="fa-solid fa-shield-check"></i> Tous les avis proviennent d'achats vérifiés
+      </span>
+    </div>
+
+    <div id="verifiedReviewsList"></div>
+
+    <!-- Formulaire visible uniquement si l'utilisateur a acheté ce produit -->
+    <div class="buyer-review-box" id="buyerReviewBox" style="display:none;">
+      <div class="buyer-review-title">Laisser un avis (Achat vérifié)</div>
+      <textarea id="buyerReviewInput" rows="2" placeholder="Partagez votre expérience après achat..."></textarea>
+      <button type="button" class="buyer-review-btn" onclick="submitVerifiedReview()">Publier mon avis</button>
+    </div>
+
+    <h2 class="section-subhead" style="margin-top:14px;">Détails du produit</h2>
+    <p class="full-desc-text" id="prodFullDesc"></p>
+    <div class="gallery-strip" id="galleryStrip"></div>
+  </section>
+
+  <!-- 5. RECOMMANDÉ -->
+  <section class="recommended-section" id="sec-recommande">
+    <div class="rec-header">Recommandé</div>
+    <div class="rec-grid" id="recommendedGrid"></div>
+  </section>
+
+  <!-- BULLE PANIER FLOTTANTE -->
+  <a href="panier.html" class="floating-cart-bubble" title="Panier">
+    <div class="bubble-icon-wrap">
+      <i class="fa-solid fa-cart-shopping"></i>
+      <span class="bubble-count" id="floatingCartCount">0</span>
+    </div>
+    <span class="bubble-label">Panier</span>
+  </a>
+
+  <!-- BARRE FIXE BASSE -->
+  <footer class="bottom-dual-bar">
+    <button type="button" class="btn-add-cart" onclick="handleAddToCart(false)">Ajouter au panier</button>
+    <a href="checkout.html" class="btn-buy-now" onclick="handleAddToCart(true, event)">
+      <strong>Acheter maintenant</strong>
+      <small id="buyNowPrice">0 HTG</small>
+    </a>
+  </footer>
+
+  <!-- MODALE WHATSAPP -->
+  <div class="modal-overlay" id="waModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3><i class="fa-brands fa-whatsapp" style="color:#16a34a;"></i> Discuter sur WhatsApp</h3>
+        <button type="button" class="modal-close" onclick="closeWaModal()">&times;</button>
+      </div>
+      <p class="modal-desc">Envoyez votre sélection et votre avantage quantité à Yorkide :</p>
+      <textarea id="waPreviewBox" rows="6" readonly></textarea>
+      <button type="button" class="wa-confirm-btn" onclick="sendWaMessage()">
+        <i class="fa-brands fa-whatsapp"></i> Envoyer sur WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg">Ajouté au panier</div>
+
+  <script src="yorkide-config.js"></script>
+  <script src="yorkide-guard.js"></script>
+  <script src="catalogue-data.js"></script>
+  <script src="yorkide-sync.js"></script>
+  <script src="yorkide-events.js"></script>
+  <script src="produit.js"></script>
+  <script src="tracker.js"></script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yorkide — Connexion &amp; Inscription</title>
+  <meta name="description" content="Connexion et inscription Yorkide." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0e5a73" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="inscription.css">
+  <link rel="stylesheet" href="fa-offline.css">
+  <link rel="stylesheet" href="tracker-popup.css">
+</head>
+<body>
+
+  <header class="top-nav">
+    <a href="vous.html" class="back-btn" title="Retour">
+      <i class="fa-solid fa-chevron-left"></i>
+    </a>
+    <span id="pageHeaderTitle">Connexion — Yorkide</span>
+    <span class="spacer"></span>
+  </header>
+
+  <main class="stage">
+
+    <!-- CARTE CONNEXION -->
+    <section class="auth-card active" id="loginPanel">
+      <div class="hero-band">
+        <span class="tag">YORKIDE</span>
+        <h1>Se connecter</h1>
+        <p>Connectez-vous à votre compte Yorkide ou passez à l'inscription sur cette même page.</p>
+      </div>
+
+      <form class="form-body" onsubmit="submitLogin(event)">
+        <div class="field">
+          <label for="loginId">Téléphone ou e-mail *</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-user-check"></i>
+            <input type="text" id="loginId" placeholder="Ex : +509 37 00 00 00 ou nom@exemple.com" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="loginPass">Mot de passe *</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="loginPass" placeholder="Votre mot de passe" required>
+          </div>
+        </div>
+
+        <button type="submit" class="primary-btn">
+          <span>Connexion</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+        <div class="toggle-line">
+          <span>Pas encore de compte ?</span>
+          <button type="button" class="link-btn" onclick="switchAuthMode('signup')">S'inscrire</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- CARTE INSCRIPTION (MÊME PAGE) -->
+    <section class="auth-card hidden-card" id="signupPanel">
+      <div class="hero-band">
+        <span class="tag">YORKIDE · +500 PTS OFFERTS</span>
+        <h1>Créer un compte</h1>
+        <p>Votre adresse et votre zone mettent à jour Checkout et Paramètres automatiquement. +500 points offerts à l'inscription.</p>
+      </div>
+
+      <form class="form-body" onsubmit="submitSignup(event)">
+        <div class="field">
+          <label for="regName">Nom complet *</label>
+          <div class="input-wrap">
+            <i class="fa-regular fa-user"></i>
+            <input type="text" id="regName" placeholder="Ex : Jean Baptiste" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="regPhone">Téléphone / WhatsApp *</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-phone"></i>
+            <input type="tel" id="regPhone" placeholder="Ex : +509 37 00 00 00" required>
+          </div>
+        </div>
+
+        <!-- PAYS FIXE SUR HAÏTI + DRAPEAU -->
+        <div class="field">
+          <label>Pays *</label>
+          <div class="country-fixed-box" id="regCountryFixed">
+            <span class="flag-emoji" aria-hidden="true">🇭🇹</span>
+            <strong>Haïti</strong>
+            <span class="country-tag">Fixe</span>
+          </div>
+        </div>
+
+        <!-- DÉPARTEMENT -->
+        <div class="field">
+          <label for="regDepartment">Département *</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-map"></i>
+            <select id="regDepartment" onchange="onDepartmentChange()" required>
+              <option value="Ouest">Ouest</option>
+              <option value="Nord">Nord</option>
+              <option value="Sud">Sud</option>
+              <option value="Artibonite">Artibonite</option>
+              <option value="Centre">Centre</option>
+              <option value="Grand'Anse">Grand'Anse</option>
+              <option value="Nippes">Nippes</option>
+              <option value="Nord-Est">Nord-Est</option>
+              <option value="Nord-Ouest">Nord-Ouest</option>
+              <option value="Sud-Est">Sud-Est</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- VILLE / ZONE DE LIVRAISON -->
+        <div class="field">
+          <label for="regZone">Ville / Zone de livraison *</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <select id="regZone" onchange="syncFeePreview()" required>
+              <option value="Pétion-Ville — Bois Moquette|100">Pétion-Ville — Bois Moquette (100 HTG)</option>
+              <option value="Delmas 75|150">Delmas 75 (150 HTG)</option>
+              <option value="Delmas 83|150">Delmas 83 (150 HTG)</option>
+              <option value="Delmas 2|250">Delmas 2 (250 HTG)</option>
+              <option value="Delmas (Autre)|200">Delmas (Autre) (200 HTG)</option>
+              <option value="Autre ville|TBD">Autre ville (hors liste — à déterminer)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- CHAMP SI "AUTRE VILLE" EST CHOISIE -->
+        <div class="field" id="customCityField" style="display:none;">
+          <label for="regCustomCity">Précisez votre ville *</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-city"></i>
+            <input type="text" id="regCustomCity" placeholder="Ex : Cap-Haïtien, Les Cayes, Jacmel...">
+          </div>
+        </div>
+
+        <!-- ADRESSE DÉTAILLÉE OBLIGATOIRE -->
+        <div class="field">
+          <label for="regAddress">Adresse détaillée *</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-location-dot"></i>
+            <input type="text" id="regAddress" placeholder="Rue, maison, point de repère..." required>
+          </div>
+        </div>
+
+        <div class="fee-box">
+          <span>Frais de livraison :</span>
+          <strong id="singlePageFeeVal">100 HTG</strong>
+        </div>
+
+        <div class="field">
+          <label for="regPass">Mot de passe *</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="regPass" placeholder="Minimum 6 caractères" minlength="6" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="regPassConfirm">Confirmer le mot de passe *</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-shield-check"></i>
+            <input type="password" id="regPassConfirm" placeholder="Ressaisissez votre mot de passe" minlength="6" required>
+          </div>
+        </div>
+
+        <button type="submit" class="primary-btn">
+          <span>Valider l'inscription</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+        <div class="toggle-line">
+          <span>Déjà inscrit ?</span>
+          <button type="button" class="link-btn" onclick="switchAuthMode('login')">Se connecter</button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+  <div class="toast" id="authToast"></div>
+
+  <script src="yorkide-config.js"></script>
+  <script src="yorkide-guard.js"></script>
+  <script src="yorkide-sync.js"></script>
+  <script src="yorkide-events.js"></script>
+  <script src="inscription.js"></script>
+  <script src="tracker.js"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catégories — Yorkide</title>
+  <meta name="description" content="Parcourez toutes les catégories de la boutique Yorkide : chaussures, parfums, mode et accessoires, livrés en Haïti." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0e5a73" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Yorkide" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:title" content="Catégories — Yorkide" />
+  <meta property="og:description" content="Parcourez toutes les catégories de la boutique Yorkide : chaussures, parfums, mode et accessoires, livrés en Haïti." />
+  <meta property="og:image" content="og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="categories.css">
+  <link rel="stylesheet" href="fa-offline.css">
+  <link rel="stylesheet" href="tracker-popup.css">
+</head>
+<body>
+
+  <!-- BARRE DE RECHERCHE -->
+  <header class="top-search-header">
+    <div class="search-pill-box">
+      <input type="text" id="categorySearchInput" placeholder="Rechercher sur Yorkide...">
+      <button type="button" class="search-icon-btn" title="Recherche visuelle">
+        <i class="fa-solid fa-camera"></i>
+      </button>
+      <button type="button" class="search-submit-btn" id="searchSubmitBtn" title="Rechercher">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- BANNIÈRE GARANTIES YORKIDE -->
+  <div class="trust-strip">
+    <span class="trust-item">
+      <i class="fa-solid fa-check"></i> Livraison fiable &amp; rapide
+    </span>
+    <span class="trust-divider">|</span>
+    <span class="trust-item trust-highlight">
+      <i class="fa-solid fa-bolt"></i> Protection acheteur Yorkide &gt;
+    </span>
+  </div>
+
+  <!-- CONTENU 2 COLONNES -->
+  <main class="cat-main-layout">
+    <!-- Colonne gauche -->
+    <aside class="cat-sidebar" id="categorySidebar"></aside>
+
+    <!-- Colonne droite -->
+    <section class="cat-right-panel">
+      <div class="panel-heading-row">
+        <h1 id="activeCategoryTitle">Acheter par catégorie</h1>
+        <button type="button" class="panel-see-all" onclick="goToFilteredHome(activeCatName, '')">
+          Tout voir &gt;
+        </button>
+      </div>
+
+      <div class="circle-sub-grid" id="subCategoriesGrid"></div>
+    </section>
+  </main>
+
+  <!-- NAVIGATION BASSE -->
+  <footer class="bottom-nav">
+    <a href="index.html" class="nav-item">
+      <i class="fa-solid fa-house"></i>
+      <span>Accueil</span>
+    </a>
+    <a href="categories.html" class="nav-item active">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <span>Catégories</span>
+    </a>
+    <a href="vous.html" class="nav-item">
+      <i class="fa-regular fa-user"></i>
+      <span class="nav-badge-num" id="navVousBadge"></span>
+      <span>Vous</span>
+    </a>
+    <a href="panier.html" class="nav-item">
+      <span class="icon-badge-wrap">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span class="cart-pill-badge" id="navCartCount">0</span>
+      </span>
+      <span>Panier</span>
+    </a>
+    <div class="local-warehouse-tag">
+      <div class="lw-top">Entrepôt local</div>
+      <div class="lw-sub"><i class="fa-solid fa-check"></i> Tarifs clairs</div>
+    </div>
+  </footer>
+
+  <script src="yorkide-config.js"></script>
+  <script src="yorkide-guard.js"></script>
+  <script src="catalogue-data.js"></script>
+  <script src="yorkide-sync.js"></script>
+  <script src="yorkide-events.js"></script>
+  <script src="categories.js"></script>
+  <script src="tracker.js"></script>
+</body>
+</html>
