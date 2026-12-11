@@ -26,7 +26,9 @@
   function getSession() { var s = J(SKEY, null); return s && s.access_token ? s : null; }
   function saveSession(d) {
     if (!d || !d.access_token) return null;
-    var s = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at || (Math.floor(Date.now() / 1000) + (d.expires_in || 3600)) };
+    var old = getSession() || {};
+    var s = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at || (Math.floor(Date.now() / 1000) + (d.expires_in || 3600)),
+      email: (d.user && d.user.email) || old.email || "" };
     S(SKEY, s); return s;
   }
   function clearSession() { try { L.removeItem(SKEY); } catch (_) {} }
@@ -77,21 +79,39 @@
       window.dispatchEvent(new CustomEvent("yorkide:points-updated", { detail: { points: n } }));
     }
   }
-  var profBusy = false, profLast = 0;
+  function jwtSub(t) {
+    try { var p = String(t).split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(atob(p + "===".slice((p.length + 3) % 4))).sub || ""; } catch (_) { return ""; }
+  }
+  // Si le profil serveur ne répond pas, on garde au moins le nom / téléphone du compte (métadonnées de l'inscription)
+  function fallbackUser(d) {
+    var m = (d && d.user && d.user.user_metadata) || {};
+    if (!m.name || (J("yorkide_current_user", null) || {}).name) return;
+    var u = { name: m.name, fullName: m.name, phone: m.phone || "", email: (d.user && d.user.email) || "", address: m.street || "", zone: m.zone || "",
+      city: m.zone || "", deliveryFeeHtg: m.fee, country: "Haïti" };
+    S("yorkide_current_user", u); S("yorkideCurrentUser", u);
+  }
+  var profBusy = null, profLast = 0;
   function refreshProfile(force) {
-    if (!sbOn || !getSession() || profBusy) return Promise.resolve(null);
+    if (!sbOn || !getSession()) return Promise.resolve(null);
+    if (profBusy) return profBusy;   // requête déjà en cours : on attend son résultat au lieu de renvoyer null
     if (!force && Date.now() - profLast < 8000) return Promise.resolve(null);
-    profBusy = true; profLast = Date.now();
-    return token().then(function (t) {
+    profLast = Date.now();
+    profBusy = token().then(function (t) {
       if (!t) return null;
-      return fetch(sb.url + "/rest/v1/profiles?select=*&limit=1", { headers: authHeaders(t) })
+      var uid = jwtSub(t);
+      var q = "select=id,full_name,phone,street_address,delivery_zone,delivery_fee_htg,points,created_at" + (uid ? "&auth_user_id=eq." + encodeURIComponent(uid) : "") + "&limit=1";
+      return fetch(sb.url + "/rest/v1/profiles?" + q, { headers: authHeaders(t) })
         .then(function (r) {
+          if (!r.ok) { try { L.setItem("yorkideProfileErr", String(r.status)); } catch (_) {} }
           if (r.status === 401) { clearSession(); return null; }
           return r.ok ? r.json() : null;
         })
         .then(function (rows) {
+          if (Array.isArray(rows) && !rows[0]) { try { L.setItem("yorkideProfileErr", "200 (aucun profil)"); } catch (_) {} }
           if (!Array.isArray(rows) || !rows[0]) return null;
+          try { L.removeItem("yorkideProfileErr"); } catch (_) {}
           var u = mapProfile(rows[0]);
+          u.email = u.email || (getSession() || {}).email || "";
           S("yorkide_current_user", u); S("yorkideCurrentUser", u);
           setPointsCache(u.points, Boolean(force));
           if (window.YorkideSync && window.YorkideSync.loadAddressFromAccount) window.YorkideSync.loadAddressFromAccount(u);
@@ -107,9 +127,12 @@
             if (!x.ok || !Array.isArray(x.data)) return;
             S("yorkideScreenMessages", x.data.map(function (m) { m.audience = "all"; return m; })); // déjà filtrés par le serveur
           });
+          window.dispatchEvent(new CustomEvent("yorkide:profile-updated", { detail: u }));
           return u;
         });
-    }).catch(function () { return null; }).then(function (u) { profBusy = false; return u; });
+    }).catch(function () { try { L.setItem("yorkideProfileErr", "0"); } catch (_) {} return null; })
+      .then(function (u) { profBusy = null; return u; });
+    return profBusy;
   }
   window.YorkideAuth = {
     enabled: sbOn,
@@ -121,7 +144,7 @@
         .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
         .then(function (x) {
           if (!x.ok) return { ok: false, message: authError(x.d) };
-          if (x.d && x.d.access_token) { saveSession(x.d); return refreshProfile(true).then(function () { return { ok: true }; }); }
+          if (x.d && x.d.access_token) { saveSession(x.d); return refreshProfile(true).then(function (u) { if (!u) fallbackUser(x.d); return { ok: true }; }); }
           return window.YorkideAuth.signIn(p.email, p.password);
         }).catch(function () { return { ok: false, message: "Connexion impossible. Vérifiez votre internet." }; });
     },
@@ -130,7 +153,7 @@
         .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
         .then(function (x) {
           if (!x.ok || !x.d.access_token) return { ok: false, message: authError(x.d) };
-          saveSession(x.d); return refreshProfile(true).then(function () { return { ok: true }; });
+          saveSession(x.d); return refreshProfile(true).then(function (u) { if (!u) fallbackUser(x.d); return { ok: true }; });
         }).catch(function () { return { ok: false, message: "Connexion impossible. Vérifiez votre internet." }; });
     },
     signOut: function () {
@@ -361,7 +384,11 @@
     if (t.indexOf("event_not_active") >= 0) return "Cette offre par points est terminée.";
     if (t.indexOf("login_required_for_points") >= 0) return "Connectez-vous pour utiliser vos points.";
     if (t.indexOf("account_required") >= 0) return "Compte requis : connectez-vous pour commander.";
-    return "Commande non enregistrée. Réessayez.";
+    var d = res && res.data, det = "";
+    if (d && typeof d === "object") det = [d.message, d.details, d.hint, d.code].filter(Boolean).join(" · ");
+    else if (d) det = String(d);
+    if (!det) det = "HTTP " + ((res && res.status) || 0);
+    return ("Commande non enregistrée : " + det).slice(0, 140);
   }
   function insertOrder(body) {
     return token().then(function (t) {
@@ -370,7 +397,7 @@
     }).then(function (r) {
       if (!r) return { ok: false, status: 401, error: "Compte requis : connectez-vous pour commander." };
       if (r.ok) { refreshProfile(true); return { ok: true }; }
-      return r.json().catch(function () { return null; }).then(function (d) { return { ok: false, status: r.status, data: d, error: orderError({ data: d }) }; });
+      return r.json().catch(function () { return null; }).then(function (d) { return { ok: false, status: r.status, data: d, error: orderError({ data: d, status: r.status }) }; });
     }).catch(function () { return { ok: false, error: "Connexion impossible. Vérifiez votre internet." }; });
   }
   window.YorkideSync.pushOrder = function (o) {
@@ -378,15 +405,21 @@
     var qty = (o.items || []).reduce(function (s, it) { return s + (Number(it.qty) || 1); }, 0) || 1;
     var first = (o.items && o.items[0] && o.items[0].title) || "Commande";
     var viaPoints = o.payMethod === "Points";
+    var acc = J("yorkide_current_user", null) || {};
+    var hasDigits = function (p) { return /\d{6,}/.test(String(p || "").replace(/\D/g, "")); };
+    var phone = hasDigits(o.customerPhone) ? o.customerPhone : (hasDigits(acc.phone) ? acc.phone : (L.getItem("yorkideUserPhone") || ""));
+    var name = (o.customerName && o.customerName !== "Client Yorkide") ? o.customerName : (acc.name || acc.fullName || o.customerName || "Client Yorkide");
+    if (!/^YK-[0-9]{8}$/.test(String(o.ref || ""))) o.ref = window.YorkideSync.newOrderRef();
+    var cut = function (v, n) { return v == null ? v : String(v).slice(0, n); };
     function build(status) {
       return {
-        order_code: o.ref, product_title: (o.items && o.items.length > 1) ? first + " +" + (o.items.length - 1) : first,
+        order_code: o.ref, product_title: cut((o.items && o.items.length > 1) ? first + " +" + (o.items.length - 1) : first, 120),
         quantity: qty, unit_amount: Math.round((o.totalHtg || 0) / qty), total_amount: o.totalHtg || 0, currency: "HTG",
         delivery_fee_htg: o.deliveryFeeHtg || 0, payment_method: o.payMethod || "WhatsApp",
         payment_status: viaPoints ? "pending_verification" : (o.paymentStatus || "unpaid"),
         expected_total_htg: o.expectedTotalHtg || o.totalHtg || 0, payment_tx_id: o.paymentTxId || null, status: status,
         points_used: Number(o.pointsUsed) || 0, event_id: o.eventId || null, coupon_code: o.couponCode || null,
-        customer_name: o.customerName, customer_phone: o.customerPhone, customer_address: o.customerAddress || null, delivery_zone: o.zone, items: o.items || []
+        customer_name: cut(name, 100), customer_phone: cut(phone, 30) || null, customer_address: cut(o.customerAddress, 300) || null, delivery_zone: cut(o.zone, 100), items: o.items || []
       };
     }
     // Statut réel (WhatsApp = "En attente de validation"). Repli sur "En attente" si migration-whatsapp-validation.sql manque.
