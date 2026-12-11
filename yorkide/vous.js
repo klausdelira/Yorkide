@@ -445,3 +445,10 @@ document.addEventListener("DOMContentLoaded", () => {
   renderSuggestedFeed();
   updateCartBadge();
 });
+// Profil serveur : recharge le nom et les points à l'ouverture de Vous
+window.addEventListener("yorkide:profile-updated", () => { renderAuthZone(); renderLoyaltyPoints(true); });
+document.addEventListener("DOMContentLoaded", () => {
+  if (window.YorkideAuth && window.YorkideAuth.enabled && window.YorkideAuth.isLoggedIn()) {
+    window.YorkideAuth.refreshProfile(true).then(() => { renderAuthZone(); renderLoyaltyPoints(true); });
+  }
+});
