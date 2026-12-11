@@ -22,7 +22,7 @@
   var SKEY = "yorkideSbSession";
   function authHeaders(tok) { return { "Content-Type": "application/json", apikey: sb.anonKey, Authorization: "Bearer " + (tok || sb.anonKey) }; }
   function normPhone(p) { var d = String(p || "").replace(/\D/g, ""); if (d.length === 8) d = "509" + d; return d; }
-  function phoneEmail(p) { return normPhone(p) + "@clients.yorkide.ht"; }
+  function phoneEmail(p) { return String(p || "").trim().toLowerCase(); }
   function getSession() { var s = J(SKEY, null); return s && s.access_token ? s : null; }
   function saveSession(d) {
     if (!d || !d.access_token) return null;
@@ -51,12 +51,17 @@
     }).catch(function () { return { ok: false, status: 0, data: null }; });
   }
   function authError(d) {
-    var m = String((d && (d.msg || d.message || d.error_description || d.error)) || "").toLowerCase();
+    var raw = String((d && (d.msg || d.message || d.error_description || d.error)) || "");
+    var m = raw.toLowerCase();
+    if (m.indexOf("email not confirmed") >= 0) return "Adresse e-mail non confirmée. Vérifiez votre boîte de réception.";
+    if (m.indexOf("invalid api key") >= 0) return "Clé API invalide. Contactez le support Yorkide.";
+    if (m.indexOf("invalid email") >= 0 || (m.indexOf("email") >= 0 && m.indexOf("invalid") >= 0 && m.indexOf("invalid login") < 0)) return "Adresse e-mail invalide.";
+    if (m.indexOf("database error") >= 0) return "Ce numéro de téléphone est déjà utilisé.";
     if (m.indexOf("already") >= 0 || m.indexOf("registered") >= 0) return "Ce numéro a déjà un compte. Connectez-vous.";
     if (m.indexOf("invalid login") >= 0 || m.indexOf("invalid_credentials") >= 0) return "Numéro ou mot de passe incorrect.";
     if (m.indexOf("rate") >= 0 || m.indexOf("too many") >= 0) return "Trop d'essais. Patientez quelques minutes.";
     if (m.indexOf("password") >= 0) return "Mot de passe trop faible (6 caractères minimum).";
-    return "Connexion impossible. Réessayez.";
+    return raw || "Connexion impossible. Réessayez.";
   }
   function mapProfile(r) {
     return { id: r.id, name: r.full_name, fullName: r.full_name, phone: r.phone, address: r.street_address || "", zone: r.delivery_zone || "",
@@ -111,13 +116,13 @@
     isLoggedIn: function () { return Boolean(getSession()); },
     token: token, rpc: rpc, headers: authHeaders, refreshProfile: refreshProfile, normPhone: normPhone,
     signUp: function (p) {
-      var meta = { name: p.name, phone: normPhone(p.phone), zone: p.zone, fee: p.fee, street: p.street };
-      return fetch(sb.url + "/auth/v1/signup", { method: "POST", headers: authHeaders(), body: JSON.stringify({ email: phoneEmail(p.phone), password: p.password, data: meta }) })
+      var meta = { name: p.name, phone: normPhone(p.phone), email: p.email, zone: p.zone, fee: p.fee, street: p.street };
+      return fetch(sb.url + "/auth/v1/signup", { method: "POST", headers: authHeaders(), body: JSON.stringify({ email: phoneEmail(p.email), password: p.password, data: meta }) })
         .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
         .then(function (x) {
           if (!x.ok) return { ok: false, message: authError(x.d) };
           if (x.d && x.d.access_token) { saveSession(x.d); return refreshProfile(true).then(function () { return { ok: true }; }); }
-          return window.YorkideAuth.signIn(p.phone, p.password);
+          return window.YorkideAuth.signIn(p.email, p.password);
         }).catch(function () { return { ok: false, message: "Connexion impossible. Vérifiez votre internet." }; });
     },
     signIn: function (phone, password) {
