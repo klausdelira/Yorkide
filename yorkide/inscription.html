@@ -37,10 +37,10 @@
 
       <form class="form-body" onsubmit="submitLogin(event)">
         <div class="field">
-          <label for="loginId">Téléphone ou e-mail *</label>
+          <label for="loginId">E-mail *</label>
           <div class="input-wrap">
             <i class="fa-solid fa-user-check"></i>
-            <input type="text" id="loginId" placeholder="Ex : +509 37 00 00 00 ou nom@exemple.com" required>
+            <input type="email" id="loginId" placeholder="Ex : nom@exemple.com" required>
           </div>
         </div>
 
@@ -86,6 +86,14 @@
           <div class="input-wrap">
             <i class="fa-solid fa-phone"></i>
             <input type="tel" id="regPhone" placeholder="Ex : +509 37 00 00 00" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="regEmail">E-mail *</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-envelope"></i>
+            <input type="email" id="regEmail" placeholder="Ex : nom@exemple.com" required>
           </div>
         </div>
 

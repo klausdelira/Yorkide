@@ -94,7 +94,7 @@
 
     // Vrai compte serveur (Supabase Auth)
     if (window.YorkideAuth && window.YorkideAuth.enabled) {
-      if (idVal.indexOf("@") >= 0) { showToast("Connectez-vous avec votre numéro de téléphone"); return; }
+      if (idVal.indexOf("@") < 0) { showToast("Entrez votre adresse e-mail"); return; }
       const r = await window.YorkideAuth.signIn(idVal, passVal);
       if (!r.ok) { showToast(r.message || "Connexion impossible"); return; }
       showToast("Connexion réussie");
@@ -111,6 +111,7 @@
 
     const name = (document.getElementById("regName").value || "").trim();
     const phone = (document.getElementById("regPhone").value || "").trim();
+    const email = (document.getElementById("regEmail").value || "").trim().toLowerCase();
     const department = (document.getElementById("regDepartment").value || "Ouest").trim();
     const rawZone = document.getElementById("regZone").value;
     const [zoneOption, feeToken] = rawZone.split("|");
@@ -120,8 +121,13 @@
     const pass = document.getElementById("regPass").value || "";
     const passConfirm = document.getElementById("regPassConfirm").value || "";
 
-    if (!name || !phone || !department || !street) {
+    if (!name || !phone || !email || !department || !street) {
       showToast("Veuillez remplir tous les champs obligatoires");
+      return;
+    }
+
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      showToast("Adresse e-mail invalide");
       return;
     }
 
@@ -149,7 +155,7 @@
     if (window.YorkideAuth && window.YorkideAuth.enabled) {
       if (!/^\+?[0-9 ()-]{8,16}$/.test(phone)) { showToast("Numéro de téléphone invalide"); return; }
       const res = await window.YorkideAuth.signUp({
-        name, phone, password: pass, zone: cityLabel, fee: deliveryFeeNum, street: `${street}, ${department}`
+        name, phone, email, password: pass, zone: cityLabel, fee: deliveryFeeNum, street: `${street}, ${department}`
       });
       if (!res.ok) { showToast(res.message || "Inscription impossible"); return; }
       if (window.YorkideTracker) window.YorkideTracker.trackEvent("signup");
